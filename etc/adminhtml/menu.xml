@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Backend:etc/menu.xsd">
+    <menu>
+        <add id="KramKit_ProductReviews::moderate" title="Product Questions" translate="title"
+             module="KramKit_ProductReviews" sortOrder="30" parent="Magento_Backend::marketing_user_content"
+             action="kramkit_reviews/question/index" resource="KramKit_ProductReviews::moderate"/>
+        <add id="KramKit_ProductReviews::engagement" title="Review Moderation" translate="title"
+             module="KramKit_ProductReviews" sortOrder="31" parent="Magento_Backend::marketing_user_content"
+             action="kramkit_reviews/engagement/index" resource="KramKit_ProductReviews::publish"/>
+        <add id="KramKit_ProductReviews::media" title="Review Media" translate="title"
+             module="KramKit_ProductReviews" sortOrder="32" parent="Magento_Backend::marketing_user_content"
+             action="kramkit_reviews/media/index" resource="KramKit_ProductReviews::publish"/>
+        <add id="KramKit_ProductReviews::insights" title="Discussion Searches" translate="title"
+             module="KramKit_ProductReviews" sortOrder="33" parent="Magento_Backend::marketing_user_content"
+             action="kramkit_reviews/insights/index" resource="KramKit_ProductReviews::insights"/>
+        <add id="KramKit_ProductReviews::recommendations" title="Topic Suggestions" translate="title"
+             module="KramKit_ProductReviews" sortOrder="34" parent="Magento_Backend::marketing_user_content"
+             action="kramkit_reviews/recommendations/index" resource="KramKit_ProductReviews::recommendations"/>
+        <add id="KramKit_ProductReviews::support" title="Question Response Report" translate="title"
+             module="KramKit_ProductReviews" sortOrder="35" parent="Magento_Backend::marketing_user_content"
+             action="kramkit_reviews/support/index" resource="KramKit_ProductReviews::support"/>
+    </menu>
+</config>

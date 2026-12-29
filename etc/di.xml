@@ -1,0 +1,36 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <type name="Magento\Framework\Console\CommandList">
+        <arguments>
+            <argument name="commands" xsi:type="array">
+                <item name="kramkit_reviews_collection" xsi:type="object">KramKit\ProductReviews\Console\Collection\Manage</item>
+                <item name="kramkitReviewsImport" xsi:type="object">KramKit\ProductReviews\Console\Migration\Import</item>
+                <item name="kramkitReviewsRollback" xsi:type="object">KramKit\ProductReviews\Console\Migration\Rollback</item>
+                <item name="kramkitReviewsExport" xsi:type="object">KramKit\ProductReviews\Console\Migration\Export</item>
+                <item name="kramkitReviewsErase" xsi:type="object">KramKit\ProductReviews\Console\Migration\Erase</item>
+                <item name="kramkitReviewsGoogleFeed" xsi:type="object">KramKit\ProductReviews\Console\Migration\GoogleFeed</item>
+                <item name="kramkitReviewsKnowledge" xsi:type="object">KramKit\ProductReviews\Console\Knowledge\Manage</item>
+                <item name="kramkit_reviews_score_index" xsi:type="object">KramKit\ProductReviews\Console\Index\Manage</item>
+                <item name="kramkitReviewsIntegration" xsi:type="object">KramKit\ProductReviews\Console\Integration\Manage</item>
+                <item name="kramkitReviewsFamily" xsi:type="object">KramKit\ProductReviews\Console\Family</item>
+                <item name="kramkitReviewsPrivacy" xsi:type="object">KramKit\ProductReviews\Console\Privacy</item>
+            </argument>
+        </arguments>
+    </type>
+    <!-- Magento registers console commands before the customer schema exists on a fresh installation. -->
+    <type name="KramKit\ProductReviews\Console\Collection\Manage">
+        <arguments>
+            <argument name="scheduler" xsi:type="object">KramKit\ProductReviews\Model\Collection\Scheduler\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="Magento\Catalog\Model\Product\Action">
+        <plugin name="kramkit_review_knowledge_bulk_attributes" type="KramKit\ProductReviews\Model\Knowledge\CatalogChange" />
+    </type>
+
+    <type name="Magento\Review\Model\ResourceModel\Rating\Option">
+        <plugin name="kramkit_reviews_invalidate_score_votes" type="KramKit\ProductReviews\Model\Index\VoteChanged"/>
+    </type>
+    <preference for="KramKit\ProductReviews\Api\DiscussionInterface" type="KramKit\ProductReviews\Model\Api\Discussion"/>
+    <preference for="KramKit\ProductReviews\Api\ParticipationInterface" type="KramKit\ProductReviews\Model\Api\Participation"/>
+    <preference for="KramKit\ProductReviews\Api\TopicsInterface" type="KramKit\ProductReviews\Model\Api\Topics"/>
+</config>

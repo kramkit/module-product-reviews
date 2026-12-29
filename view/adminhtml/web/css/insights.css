@@ -1,0 +1,17 @@
+.kr-insights-filters {
+    align-items: end;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.6rem;
+    margin: 2.4rem 0;
+}
+
+.kr-insights-filters label {
+    display: grid;
+    font-weight: 600;
+    gap: .6rem;
+}
+
+.kr-insights-table {
+    overflow-x: auto;
+}

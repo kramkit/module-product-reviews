@@ -1,0 +1,47 @@
+<?php
+use Magento\Framework\Escaper;
+use Magento\Framework\View\Element\Template;
+
+/** @var Template $block */
+/** @var Escaper $escaper */
+$productId = (int)$block->getData('product_id');
+$variants = array_column($block->getData('variants'), null, 'product_id');
+unset($variants[$productId]);
+$selected = $block->getData('pair') ?? [];
+?>
+<?php if (count($variants) >= 2): ?>
+    <form class="kr-compare-picker" method="get"
+          action="<?= $escaper->escapeUrl($block->getUrl('kramkit_reviews/question/compare', [
+              '_scope_to_url' => true, '_nosid' => true
+          ])) ?>">
+        <input type="hidden" name="product_id" value="<?= (int)$productId ?>">
+        <input type="hidden" name="___store" value="<?= $escaper->escapeHtmlAttr($block->getData('store_code')) ?>">
+        <fieldset>
+            <legend><?= $escaper->escapeHtml(__('Compare two variants')) ?></legend>
+            <div class="kr-compare-picker-fields">
+                <?php foreach (['left' => __('First variant'), 'right' => __('Second variant')] as $side => $label): ?>
+                    <?php
+                    $fieldId = 'kr-compare-' . $productId . '-' . $side;
+                    $value = $selected[$side === 'left' ? 0 : 1] ?? 0;
+                    ?>
+                    <div>
+                        <label for="<?= $escaper->escapeHtmlAttr($fieldId) ?>"><?= $escaper->escapeHtml($label) ?></label>
+                        <select id="<?= $escaper->escapeHtmlAttr($fieldId) ?>" name="<?= $escaper->escapeHtmlAttr($side) ?>"
+                                required>
+                            <option value=""><?= $escaper->escapeHtml(__('Choose a variant')) ?></option>
+                            <?php foreach ($variants as $id => $variant): ?>
+                                <?php $name = trim((string)$variant['name']); ?>
+                                <option value="<?= (int)$id ?>"<?= (int)$id === $value ? ' selected' : '' ?>>
+                                    <?= $escaper->escapeHtml($name === ''
+                                        ? $variant['sku']
+                                        : __('%1 (%2)', $name, $variant['sku'])) ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                <?php endforeach; ?>
+                <button type="submit" class="action primary"><?= $escaper->escapeHtml(__('Compare variants')) ?></button>
+            </div>
+        </fieldset>
+    </form>
+<?php endif; ?>

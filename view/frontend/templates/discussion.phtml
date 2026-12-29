@@ -1,0 +1,88 @@
+<?php
+use KramKit\ProductReviews\Block\Discussion;
+use KramKit\ProductReviews\Model\Text;
+use Magento\Framework\Escaper;
+
+/** @var Discussion $block */
+/** @var Escaper $escaper */
+$product = $block->product();
+$searchLabel = $block->reviewsEnabled() ? __('Search answers and reviews') : __('Search store answers');
+?>
+<section class="kr-discussion" data-kr-discussion<?= $block->getData('is_hyva') ? ' id="product-questions"' : '' ?>
+         <?php if ($measure = $block->measurementUrl()): ?>data-measure="<?= $escaper->escapeUrl($measure) ?>"<?php endif; ?>
+         data-searching="<?= $escaper->escapeHtmlAttr(__('Searching…')) ?>"
+         data-search-error="<?= $escaper->escapeHtmlAttr(__('Search failed. Please try again.')) ?>"
+         data-sending="<?= $escaper->escapeHtmlAttr(__('Sending…')) ?>"
+         data-send-error="<?= $escaper->escapeHtmlAttr(__('Your question could not be sent. Please try again.')) ?>">
+    <?php if ($block->getData('standalone')): ?>
+        <p>
+            <a href="<?= $escaper->escapeUrl($product->getUrlModel()->getUrl($product, ['_scope_to_url' => true]) . '#product-questions') ?>">
+                <?= $escaper->escapeHtml(__('Back to %1', $product->getName())) ?>
+            </a>
+        </p>
+    <?php endif; ?>
+    <form id="kr-search-form" class="kr-search" role="search" method="get"
+          action="<?= $escaper->escapeUrl($block->getUrl('kramkit_reviews/question/search')) ?>">
+        <label for="kr-term"><?= $escaper->escapeHtml($searchLabel) ?></label>
+        <div class="kr-search-fields">
+            <input type="hidden" name="product_id" value="<?= (int)$product->getId() ?>">
+            <input type="hidden" name="___store" value="<?= $escaper->escapeHtmlAttr($block->storeCode()) ?>">
+            <input type="search" name="term" id="kr-term" maxlength="<?= (int)Text::SEARCH_LIMIT ?>"
+                   value="<?= $escaper->escapeHtmlAttr($block->filters()['term']) ?>"
+                   placeholder="<?= $escaper->escapeHtmlAttr(__('Enter a word or phrase')) ?>">
+            <button class="action primary" type="submit"><?= $escaper->escapeHtml(__('Search')) ?></button>
+        </div>
+    </form>
+    <div class="kr-feedback" role="status"></div>
+    <?= /* @noEscape */ $block->resultsHtml() ?>
+    <?php if ($block->canAsk()): ?>
+        <details class="kr-ask">
+            <summary><?= $escaper->escapeHtml(__('Ask a question')) ?></summary>
+            <form method="post" action="<?= $escaper->escapeUrl($block->getUrl('kramkit_reviews/question/post', ['_scope_to_url' => true])) ?>">
+                <?= $block->getBlockHtml('formkey') ?>
+                <input type="hidden" name="product_id" value="<?= (int)$product->getId() ?>">
+                <input type="text" name="company_website" tabindex="-1" autocomplete="off" hidden>
+                <label for="kr-question"><?= $escaper->escapeHtml(__('Your question about %1', $product->getName())) ?>
+                </label>
+                <textarea id="kr-question" name="question" required rows="3" minlength="5"
+                          maxlength="<?= (int)Text::QUESTION_LIMIT ?>" aria-describedby="kr-question-help"></textarea>
+                <p id="kr-question-help">
+                    <?= $escaper->escapeHtml(__('The store may publish your question with its answer. '
+                        . 'Leave out contact and order details.')) ?>
+                </p>
+                <div class="kr-suggestions" role="status" hidden>
+                    <strong><?= $escaper->escapeHtml(__('Similar questions on this page')) ?></strong>
+                    <ul></ul>
+                </div>
+                <?php if ($block->signedIn()): ?>
+                    <label><input type="checkbox" name="is_private" value="1">
+                        <?= $escaper->escapeHtml(__('Keep this question and answer private in my account')) ?></label>
+                    <label><input type="checkbox" name="notify" value="1">
+                        <?= $escaper->escapeHtml(__('Email me when the store answers')) ?></label>
+                <?php endif; ?>
+                <div class="kr-related" hidden
+                     data-url="<?= $escaper->escapeUrl($block->getUrl('kramkit_reviews/question/related',
+                         ['_query' => ['___store' => $block->storeCode()]])) ?>"
+                     data-loading="<?= $escaper->escapeHtmlAttr(__('Checking published answers…')) ?>"
+                     data-empty="<?= $escaper->escapeHtmlAttr(__('No related answers found. You can send your question.')) ?>"
+                     data-found="<?= $escaper->escapeHtmlAttr(__('Related store answers (%1)')) ?>"
+                     data-error="<?= $escaper->escapeHtmlAttr(__('Could not check answers. Your question has not been sent.')) ?>">
+                    <button type="button" class="action secondary" aria-controls="kr-matches">
+                        <?= $escaper->escapeHtml(__('Check existing answers')) ?>
+                    </button>
+                    <small><?= $escaper->escapeHtml(__('Search with this draft without posting it.')) ?></small>
+                    <div role="status"></div>
+                    <div id="kr-matches"></div>
+                </div>
+                <button class="action primary" type="submit">
+                    <?= $escaper->escapeHtml(__('Send question')) ?>
+                </button>
+                <div class="kr-feedback" role="status"></div>
+            </form>
+        </details>
+    <?php else: ?>
+        <a class="kr-signin" href="<?= $escaper->escapeUrl($block->loginUrl()) ?>">
+            <?= $escaper->escapeHtml(__('Sign in to ask a question')) ?>
+        </a>
+    <?php endif; ?>
+</section>

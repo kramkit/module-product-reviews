@@ -1,0 +1,472 @@
+{
+    "kramkit_product_question": {
+        "column": {
+            "question_id": true,
+            "store_id": true,
+            "product_id": true,
+            "signature": true,
+            "question": true,
+            "answer": true,
+            "status": true,
+            "revision": true,
+            "created_at": true,
+            "updated_at": true,
+            "customer_id": true,
+            "is_private": true,
+            "notify": true,
+            "assigned_to": true,
+            "draft": true,
+            "source_id": true,
+            "source_revision": true,
+            "answered_at": true,
+            "team_code": true,
+            "waiting_since": true,
+            "resolved_at": true,
+            "first_answered_at": true,
+            "first_team_code": true,
+            "first_business_seconds": true,
+            "first_target_seconds": true
+        },
+        "index": {
+            "KRAMKIT_PRODUCT_QUESTION_STORE_ID_PRODUCT_ID_STATUS_QUESTION_ID": true,
+            "KRAMKIT_PRODUCT_QUESTION_STATUS_QUESTION_ID": true,
+            "KRAMKIT_PRODUCT_QUESTION_CUSTOMER_ID_STORE_ID": true,
+            "KRAMKIT_PRODUCT_QUESTION_SOURCE_ID": true,
+            "IDX_9DC46DE013DFFE2C985AD54E93625627": true,
+            "IDX_79CF6378EAAAD0B8FF9C56ACDCA8399C": true,
+            "IDX_BC9A94F05C28551CE9FAD9E6341CCF03": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "KRAMKIT_PRODUCT_QUESTION_STORE_ID_STORE_STORE_ID": true,
+            "KRAMKIT_PRD_QUESTION_PRD_ID_CAT_PRD_ENTT_ENTT_ID": true,
+            "KRAMKIT_PRODUCT_QUESTION_STORE_ID_PRODUCT_ID_SIGNATURE": true
+        }
+    },
+    "kramkit_question_moderation": {
+        "column": {
+            "question_id": true,
+            "revision": true,
+            "admin_id": true,
+            "status": true,
+            "reason": true,
+            "created_at": true,
+            "source_id": true,
+            "source_revision": true,
+            "team_code": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "FK_96E0246340B98CF4D267F8E2FD106013": true
+        }
+    },
+    "kramkit_review_staff": {
+        "column": {
+            "review_id": true,
+            "store_id": true,
+            "reply": true,
+            "featured": true,
+            "admin_id": true,
+            "revision": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "KRAMKIT_REVIEW_STAFF_REVIEW_ID_REVIEW_REVIEW_ID": true,
+            "KRAMKIT_REVIEW_STAFF_STORE_ID_STORE_STORE_ID": true
+        }
+    },
+    "kramkit_review_vote": {
+        "column": {
+            "review_id": true,
+            "store_id": true,
+            "customer_id": true,
+            "helpful": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "KRAMKIT_REVIEW_VOTE_REVIEW_ID_REVIEW_REVIEW_ID": true,
+            "KRAMKIT_REVIEW_VOTE_STORE_ID_STORE_STORE_ID": true,
+            "KRAMKIT_REVIEW_VOTE_CUSTOMER_ID_CUSTOMER_ENTITY_ENTITY_ID": true
+        }
+    },
+    "kramkit_review_report": {
+        "column": {
+            "report_id": true,
+            "review_id": true,
+            "store_id": true,
+            "customer_id": true,
+            "category": true,
+            "appeal": true,
+            "status": true,
+            "revision": true,
+            "admin_id": true,
+            "reason": true,
+            "created_at": true
+        },
+        "index": {
+            "KRAMKIT_REVIEW_REPORT_STORE_ID_STATUS": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "KRAMKIT_REVIEW_REPORT_REVIEW_ID_STORE_ID_CUSTOMER_ID": true,
+            "KRAMKIT_REVIEW_REPORT_REVIEW_ID_REVIEW_REVIEW_ID": true,
+            "KRAMKIT_REVIEW_REPORT_STORE_ID_STORE_STORE_ID": true,
+            "KRAMKIT_REVIEW_REPORT_CUSTOMER_ID_CUSTOMER_ENTITY_ENTITY_ID": true
+        }
+    },
+    "kramkit_question_community": {
+        "column": {
+            "contribution_id": true,
+            "question_id": true,
+            "customer_id": true,
+            "answer": true,
+            "disclosure": true,
+            "status": true,
+            "revision": true,
+            "admin_id": true,
+            "reason": true,
+            "created_at": true
+        },
+        "index": {
+            "KRAMKIT_QUESTION_COMMUNITY_STATUS_QUESTION_ID": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "KRAMKIT_QUESTION_COMMUNITY_QUESTION_ID_CUSTOMER_ID": true,
+            "FK_F4FF1495A64E3A234CB8F870E3605B12": true,
+            "KRAMKIT_QUESTION_COMMUNITY_CUSTOMER_ID_CUSTOMER_ENTITY_ENTITY_ID": true
+        }
+    },
+    "kramkit_review_family": {
+        "column": {
+            "store_id": true,
+            "product_id": true,
+            "fingerprint": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "KRAMKIT_REVIEW_FAMILY_PRD_ID_CAT_PRD_ENTT_ENTT_ID": true,
+            "KRAMKIT_REVIEW_FAMILY_STORE_ID_STORE_STORE_ID": true
+        }
+    },
+    "kramkit_review_contact": {
+        "column": {
+            "recipient": true,
+            "suppressed": true,
+            "unsubscribed": true,
+            "updated_at": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    },
+    "kramkit_review_contact_consent": {
+        "column": {
+            "recipient": true,
+            "store_id": true,
+            "evidence": true,
+            "granted_at": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "KRAMKIT_REVIEW_CONTACT_CONSENT_STORE_ID_STORE_STORE_ID": true
+        }
+    },
+    "kramkit_review_delivery_receipt": {
+        "column": {
+            "order_id": true,
+            "delivered_at": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "KRAMKIT_REVIEW_DELIVERY_RECEIPT_ORDER_ID_SALES_ORDER_ENTITY_ID": true
+        }
+    },
+    "kramkit_review_mail_job": {
+        "column": {
+            "job_id": true,
+            "store_id": true,
+            "kind": true,
+            "source_id": true,
+            "campaign": true,
+            "recipient": true,
+            "status": true,
+            "attempts": true,
+            "due_at": true,
+            "created_at": true,
+            "updated_at": true,
+            "handoff_at": true,
+            "token_hash": true,
+            "expires_at": true,
+            "consumed_at": true,
+            "items": true,
+            "incentive_disclosure": true
+        },
+        "index": {
+            "KRAMKIT_REVIEW_MAIL_JOB_STATUS_DUE_AT": true,
+            "KRAMKIT_REVIEW_MAIL_JOB_RECIPIENT_HANDOFF_AT": true,
+            "KRAMKIT_REVIEW_MAIL_JOB_STORE_ID_UPDATED_AT": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "KRAMKIT_REVIEW_MAIL_JOB_KIND_SOURCE_ID_CAMPAIGN": true,
+            "KRAMKIT_REVIEW_MAIL_JOB_TOKEN_HASH": true,
+            "KRAMKIT_REVIEW_MAIL_JOB_STORE_ID_STORE_STORE_ID": true
+        }
+    },
+    "kramkit_review_mail_event": {
+        "column": {
+            "event_id": true,
+            "job_id": true,
+            "decision": true,
+            "created_at": true
+        },
+        "index": {
+            "KRAMKIT_REVIEW_MAIL_EVENT_JOB_ID": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "KRAMKIT_REVIEW_MAIL_EVENT_JOB_ID_KRAMKIT_REVIEW_MAIL_JOB_JOB_ID": true
+        }
+    },
+    "kramkit_review_invitation_proof": {
+        "column": {
+            "review_id": true,
+            "order_item_id": true,
+            "store_id": true,
+            "incentive_disclosure": true
+        },
+        "index": {
+            "KRAMKIT_REVIEW_INVITATION_PROOF_ORDER_ITEM_ID": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "KRAMKIT_REVIEW_INVITATION_PROOF_REVIEW_ID_REVIEW_REVIEW_ID": true,
+            "KRAMKIT_REVIEW_INVITATION_PROOF_STORE_ID_STORE_STORE_ID": true
+        }
+    },
+    "kramkit_review_media": {
+        "column": {
+            "media_id": true,
+            "review_id": true,
+            "product_id": true,
+            "store_id": true,
+            "customer_id": true,
+            "kind": true,
+            "status": true,
+            "revision": true,
+            "caption": true,
+            "captions": true,
+            "transcript": true,
+            "rendition": true,
+            "rights_version": true,
+            "created_at": true,
+            "updated_at": true
+        },
+        "index": {
+            "KRAMKIT_REVIEW_MEDIA_STORE_ID_STATUS_REVIEW_ID": true,
+            "KRAMKIT_REVIEW_MEDIA_CUSTOMER_ID_STORE_ID_STATUS": true,
+            "KRAMKIT_REVIEW_MEDIA_STORE_ID_PRODUCT_ID_STATUS_REVIEW_ID_KIND": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "KRAMKIT_REVIEW_MEDIA_REVIEW_ID_REVIEW_REVIEW_ID": true,
+            "KRAMKIT_REVIEW_MEDIA_PRODUCT_ID_CATALOG_PRODUCT_ENTITY_ENTITY_ID": true,
+            "KRAMKIT_REVIEW_MEDIA_STORE_ID_STORE_STORE_ID": true,
+            "KRAMKIT_REVIEW_MEDIA_CUSTOMER_ID_CUSTOMER_ENTITY_ENTITY_ID": true
+        }
+    },
+    "kramkit_review_prompt": {
+        "column": {
+            "prompt_id": true,
+            "review_id": true,
+            "product_id": true,
+            "store_id": true,
+            "customer_id": true,
+            "prompt": true,
+            "response": true,
+            "unit": true,
+            "status": true,
+            "revision": true,
+            "created_at": true,
+            "updated_at": true
+        },
+        "index": {
+            "KRAMKIT_REVIEW_PROMPT_STORE_ID_STATUS_REVIEW_ID": true,
+            "KRAMKIT_REVIEW_PROMPT_STORE_ID_PRD_ID_STS_REVIEW_ID_PROMPT": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "KRAMKIT_REVIEW_PROMPT_REVIEW_ID_REVIEW_REVIEW_ID": true,
+            "KRAMKIT_REVIEW_PROMPT_PRD_ID_CAT_PRD_ENTT_ENTT_ID": true,
+            "KRAMKIT_REVIEW_PROMPT_STORE_ID_STORE_STORE_ID": true,
+            "KRAMKIT_REVIEW_PROMPT_CUSTOMER_ID_CUSTOMER_ENTITY_ENTITY_ID": true,
+            "KRAMKIT_REVIEW_PROMPT_REVIEW_ID_STORE_ID_PROMPT": true
+        }
+    },
+    "kramkit_review_media_audit": {
+        "column": {
+            "review_id": true,
+            "store_id": true,
+            "item_type": true,
+            "item_id": true,
+            "revision": true,
+            "status": true,
+            "admin_id": true,
+            "reason": true,
+            "created_at": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "KRAMKIT_REVIEW_MEDIA_AUDIT_REVIEW_ID_REVIEW_REVIEW_ID": true,
+            "KRAMKIT_REVIEW_MEDIA_AUDIT_STORE_ID_STORE_STORE_ID": true
+        }
+    },
+    "kramkit_review_import": {
+        "column": {
+            "source_key": true,
+            "review_id": true,
+            "run_id": true,
+            "state": true,
+            "payload_hash": true,
+            "snapshot_hash": true,
+            "metadata": true
+        },
+        "index": {
+            "KRAMKIT_REVIEW_IMPORT_RUN_ID_SOURCE_KEY": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "KRAMKIT_REVIEW_IMPORT_REVIEW_ID": true,
+            "KRAMKIT_REVIEW_IMPORT_REVIEW_ID_REVIEW_REVIEW_ID": true
+        }
+    },
+    "kramkit_rv_knowledge_entry": {
+        "column": {
+            "entry_id": true,
+            "revision": true,
+            "state": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    },
+    "kramkit_rv_knowledge_source": {
+        "column": {
+            "entry_id": true,
+            "revision": true,
+            "state": true,
+            "question": true,
+            "answer": true,
+            "provenance": true,
+            "attributes": true,
+            "actor_id": true,
+            "created_at": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "FK_B6E414FCBBAF6082239B1CF10A54A0DF": true
+        }
+    },
+    "kramkit_rv_knowledge_scope": {
+        "column": {
+            "entry_id": true,
+            "product_id": true,
+            "store_id": true,
+            "revision": true,
+            "source_revision": true,
+            "state": true,
+            "locale": true,
+            "kind": true,
+            "question": true,
+            "answer": true,
+            "spec_digest": true,
+            "updated_at": true
+        },
+        "index": {
+            "KRAMKIT_RV_KNOWLEDGE_SCOPE_PRODUCT_ID_STORE_ID_STATE_ENTRY_ID": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "FK_DC9EF9C689F923EE515BE8E35F4CFCDD": true,
+            "KRAMKIT_RV_KNOWLEDGE_SCOPE_PRD_ID_CAT_PRD_ENTT_ENTT_ID": true,
+            "KRAMKIT_RV_KNOWLEDGE_SCOPE_STORE_ID_STORE_STORE_ID": true
+        }
+    },
+    "kramkit_rv_knowledge_audit": {
+        "column": {
+            "entry_id": true,
+            "product_id": true,
+            "store_id": true,
+            "revision": true,
+            "actor_id": true,
+            "action": true,
+            "note": true,
+            "snapshot": true,
+            "created_at": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "FK_8FF58495BEF5CC3FD0700771DAFC03E3": true
+        }
+    },
+    "kramkit_review_score_state": {
+        "column": {
+            "store_id": true,
+            "revision": true,
+            "active_build": true,
+            "built_at": true,
+            "topic_fingerprint": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "KRAMKIT_REVIEW_SCORE_STATE_STORE_ID_STORE_STORE_ID": true
+        }
+    },
+    "kramkit_review_score": {
+        "column": {
+            "store_id": true,
+            "build_id": true,
+            "review_id": true,
+            "stars": true,
+            "product_id": true,
+            "created_at": true,
+            "topic_mask": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "KRAMKIT_REVIEW_SCORE_STORE_ID_STORE_STORE_ID": true,
+            "KRAMKIT_REVIEW_SCORE_REVIEW_ID_REVIEW_REVIEW_ID": true
+        },
+        "index": {
+            "IDX_709CBCB2BEB8C9FA9E3F252A1B0A79A7": true,
+            "KRAMKIT_REVIEW_SCORE_STORE_ID_BUILD_ID_PRODUCT_ID_STARS": true
+        }
+    },
+    "kramkit_review_search": {
+        "column": {
+            "receipt": true,
+            "store_id": true,
+            "product_id": true,
+            "search_day": true,
+            "topic_key": true,
+            "selected": true,
+            "no_match": true,
+            "asked": true
+        },
+        "index": {
+            "KRAMKIT_REVIEW_SEARCH_SEARCH_DAY": true,
+            "IDX_064F836865625183BD0EE8CA8062A6BD": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "KRAMKIT_REVIEW_SEARCH_STORE_ID_STORE_STORE_ID": true,
+            "KRAMKIT_REVIEW_SRCH_PRD_ID_CAT_PRD_ENTT_ENTT_ID": true
+        }
+    },
+    "review": {
+        "index": {
+            "REVIEW_ENTITY_PK_VALUE_ENTITY_ID_STATUS_ID_CREATED_AT": true
+        }
+    }
+}

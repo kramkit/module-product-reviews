@@ -1,0 +1,45 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Event/etc/events.xsd">
+    <event name="admin_system_config_changed_section_kramkit_reviews">
+        <observer name="kramkit_reviews_refresh" instance="KramKit\ProductReviews\Observer\RefreshPages"/>
+    </event>
+    <event name="admin_system_config_changed_section_catalog">
+        <observer name="kramkit_reviews_catalog_refresh" instance="KramKit\ProductReviews\Observer\RefreshPages"/>
+    </event>
+    <event name="catalog_product_save_commit_after">
+        <observer name="kramkit_review_knowledge_product_save" instance="KramKit\ProductReviews\Model\Knowledge\CatalogChange"/>
+    </event>
+    <event name="catalog_product_import_bunch_save_after">
+        <observer name="kramkit_review_knowledge_product_import" instance="KramKit\ProductReviews\Model\Knowledge\CatalogChange"/>
+    </event>
+    <event name="model_save_commit_after">
+        <observer name="kramkit_reviews_score_model_saved" instance="KramKit\ProductReviews\Observer\Index\Changed"/>
+    </event>
+    <event name="model_delete_commit_after">
+        <observer name="kramkit_reviews_score_model_deleted" instance="KramKit\ProductReviews\Observer\Index\Changed"/>
+    </event>
+    <event name="sales_order_save_commit_after">
+        <observer name="kramkit_reviews_evidence_sales_order_save_commit_after" instance="KramKit\ProductReviews\Observer\EvidenceChanged"/>
+    </event>
+    <event name="sales_order_delete_commit_after">
+        <observer name="kramkit_reviews_evidence_sales_order_delete_commit_after" instance="KramKit\ProductReviews\Observer\EvidenceChanged"/>
+    </event>
+    <event name="sales_order_item_save_commit_after">
+        <observer name="kramkit_reviews_evidence_sales_order_item_save_commit_after" instance="KramKit\ProductReviews\Observer\EvidenceChanged"/>
+    </event>
+    <event name="review_save_commit_after">
+        <observer name="kramkit_reviews_evidence_review_save_commit_after" instance="KramKit\ProductReviews\Observer\EvidenceChanged"/>
+    </event>
+    <event name="review_delete_commit_after">
+        <observer name="kramkit_reviews_evidence_review_delete_commit_after" instance="KramKit\ProductReviews\Observer\EvidenceChanged"/>
+    </event>
+    <event name="rating_save_commit_after">
+        <observer name="kramkit_reviews_evidence_rating_save_commit_after" instance="KramKit\ProductReviews\Observer\EvidenceChanged"/>
+    </event>
+    <event name="rating_delete_commit_after">
+        <observer name="kramkit_reviews_evidence_rating_delete_commit_after" instance="KramKit\ProductReviews\Observer\EvidenceChanged"/>
+    </event>
+    <event name="customer_delete_commit_after">
+        <observer name="kramkit_reviews_evidence_customer_delete_commit_after" instance="KramKit\ProductReviews\Observer\EvidenceChanged"/>
+    </event>
+</config>

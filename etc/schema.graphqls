@@ -1,0 +1,170 @@
+type KramKitReviewTopic {
+    label: String!
+    term: String!
+    reviews: Int!
+    answers: Int!
+}
+
+type Query {
+    kramkitProductTopics(product_id: ID!, variant: ID): [KramKitReviewTopic!]
+        @resolver(class: "KramKit\\ProductReviews\\Model\\Resolver\\Topics")
+        @doc(description: "Read the current store's review and answer counts by topic.")
+        @cache(cacheable: false)
+    kramkitProductDiscussion(product_id: ID!, filters: KramKitDiscussionFilters): KramKitProductDiscussion
+        @resolver(class: "KramKit\\ProductReviews\\Model\\Resolver\\Discussion")
+        @doc(description: "Read approved reviews, product answers and product experience for this store.")
+        @cache(cacheable: false)
+}
+
+type Mutation {
+    kramkitParticipate(product_id: ID!, input: KramKitParticipationInput!): KramKitParticipationReceipt
+        @resolver(class: "KramKit\\ProductReviews\\Model\\Resolver\\Participate")
+        @doc(description: "Submit a question, review interaction or community contribution.")
+}
+
+input KramKitDiscussionFilters {
+    term: String
+    stars: Int
+    questions_page: Int
+    reviews_page: Int
+    variant: ID
+    sort: String @doc(description: "Use newest, helpful or featured.")
+    media: String @doc(description: "Use 1 for any media, photo for images or video for clips.")
+    prompt: String @doc(description: "Use fit, size, durability, compatibility or ownership.")
+}
+
+type KramKitProductDiscussion {
+    answers: KramKitAnswerPage!
+    reviews: KramKitReviewPage!
+    variants: [KramKitDiscussionVariant!]!
+    knowledge: [KramKitKnowledgeEntry!]!
+}
+
+type KramKitAnswerPage {
+    total: Int!
+    items: [KramKitStoreAnswer!]!
+}
+
+type KramKitStoreAnswer {
+    question_id: ID!
+    product_id: ID!
+    question: String!
+    answer: String!
+    source_id: ID
+    source_revision: Int
+    updated_at: String!
+    community: [KramKitCommunityAnswer!]!
+}
+
+type KramKitCommunityAnswer {
+    contribution_id: ID!
+    answer: String!
+    disclosure: String!
+}
+
+type KramKitReviewPage {
+    total: Int!
+    unrated: Int!
+    distribution: [KramKitReviewRatingCount!]!
+    facets: KramKitReviewFacets!
+    items: [KramKitPublicReview!]!
+}
+
+type KramKitReviewRatingCount {
+    stars: Int!
+    count: Int!
+}
+
+type KramKitReviewFacets {
+    media: [KramKitReviewFacetCount!]!
+    prompt: [KramKitReviewFacetCount!]!
+}
+
+type KramKitReviewFacetCount {
+    value: String!
+    count: Int!
+}
+
+type KramKitPublicReview {
+    product_id: ID!
+    review_id: ID!
+    title: String!
+    detail: String!
+    nickname: String!
+    created_at: String!
+    stars: Int!
+    verified: Boolean!
+    disclosure: String!
+    variant: String!
+    reply: String!
+    featured: Boolean!
+    helpful: Int!
+    votes: Int!
+    media: [KramKitReviewMedia!]!
+    prompts: [KramKitReviewPrompt!]!
+    imported: Boolean!
+}
+
+type KramKitReviewMedia {
+    media_id: ID!
+    kind: String!
+    caption: String!
+    url: String!
+    captions_url: String
+    transcript: String
+}
+
+type KramKitReviewPrompt {
+    prompt: String!
+    response: String!
+    unit: String!
+}
+
+type KramKitDiscussionVariant {
+    product_id: ID!
+    sku: String!
+    name: String!
+}
+
+type KramKitKnowledgeEntry {
+    entry_id: ID!
+    question: String!
+    answer: String!
+    revision: Int!
+    updated_at: String!
+}
+
+input KramKitParticipationInput {
+    action: KramKitParticipationAction!
+    question: String
+    is_private: Boolean
+    notify: Boolean
+    review_id: ID
+    category: KramKitReportCategory
+    report_id: ID
+    text: String
+    question_id: ID
+    disclosure: String
+    contribution_id: ID
+}
+
+enum KramKitParticipationAction {
+    ASK
+    HELPFUL
+    UNHELPFUL
+    REPORT
+    APPEAL
+    CONTRIBUTE
+    ESCALATE
+}
+
+enum KramKitReportCategory {
+    SPAM
+    ABUSE
+    PRIVACY
+    UNRELATED
+}
+
+type KramKitParticipationReceipt {
+    receipt: String!
+}

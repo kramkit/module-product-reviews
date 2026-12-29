@@ -1,0 +1,91 @@
+<?php
+/** @var \KramKit\ProductReviews\Block\Invitation\Form $block */
+/** @var \Magento\Framework\Escaper $escaper */
+/** @var \Magento\Framework\View\Helper\SecureHtmlRenderer $secureRenderer */
+$invitation = $block->invitation();
+?>
+<?php if ($invitation['status'] === 'ready'): ?>
+    <?php if ($invitation['incentive_disclosure']): ?>
+        <p><?= $escaper->escapeHtml(__('Incentive offered on the same terms for any rating:')) ?>
+            <?= $escaper->escapeHtml($invitation['incentive_disclosure']) ?></p>
+    <?php endif; ?>
+    <p><?= $escaper->escapeHtml(__('Select the products you want to review. You can submit this invitation once.')) ?></p>
+    <form action="<?= $escaper->escapeUrl($block->getUrl('kramkit_reviews/invitation/submit', ['_scope_to_url' => true])) ?>" method="post">
+        <?= $block->getBlockHtml('formkey') ?>
+        <input type="hidden" name="invitation_id" value="<?= (int)$invitation['job_id'] ?>">
+        <?php foreach ($invitation['items'] as $itemId => $item): ?>
+            <fieldset class="fieldset">
+                <legend class="legend"><?= $escaper->escapeHtml($item['name']) ?></legend>
+                <div class="field choice">
+                    <input type="checkbox" value="1" id="review-include-<?= (int)$itemId ?>"
+                           name="reviews[<?= (int)$itemId ?>][include]">
+                    <label for="review-include-<?= (int)$itemId ?>"><?= $escaper->escapeHtml(__('Review this product')) ?></label>
+                </div>
+                <?php foreach ($invitation['ratings'] as $ratingId => $rating): ?>
+                    <div class="field">
+                        <label for="review-rating-<?= (int)$itemId ?>-<?= (int)$ratingId ?>"><?= $escaper->escapeHtml($rating['label']) ?></label>
+                        <select id="review-rating-<?= (int)$itemId ?>-<?= (int)$ratingId ?>" name="reviews[<?= (int)$itemId ?>][ratings][<?= (int)$ratingId ?>]">
+                            <option value=""><?= $escaper->escapeHtml(__('Select a rating')) ?></option>
+                            <?php foreach ($rating['options'] as $optionId => $score): ?>
+                                <option value="<?= (int)$optionId ?>"><?= $escaper->escapeHtml(__('%1 out of 5', $score)) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                <?php endforeach; ?>
+                <div class="field">
+                    <label for="review-name-<?= (int)$itemId ?>"><?= $escaper->escapeHtml(__('Display name')) ?></label>
+                    <input type="text" id="review-name-<?= (int)$itemId ?>" name="reviews[<?= (int)$itemId ?>][nickname]" maxlength="128">
+                </div>
+                <div class="field">
+                    <label for="review-title-<?= (int)$itemId ?>"><?= $escaper->escapeHtml(__('Review title')) ?></label>
+                    <input type="text" id="review-title-<?= (int)$itemId ?>" name="reviews[<?= (int)$itemId ?>][title]" maxlength="255">
+                </div>
+                <div class="field">
+                    <label for="review-detail-<?= (int)$itemId ?>"><?= $escaper->escapeHtml(__('Your experience')) ?></label>
+                    <textarea id="review-detail-<?= (int)$itemId ?>" name="reviews[<?= (int)$itemId ?>][detail]" maxlength="4000" rows="4"></textarea>
+                </div>
+            </fieldset>
+        <?php endforeach; ?>
+        <button type="submit" class="action primary"><?= $escaper->escapeHtml(__('Submit selected reviews')) ?></button>
+    </form>
+<?php elseif ($invitation['status'] === 'confirm_optout'): ?>
+    <form action="<?= $escaper->escapeUrl($block->getUrl('kramkit_reviews/invitation/unsubscribe', ['_scope_to_url' => true])) ?>" method="post">
+        <?= $block->getBlockHtml('formkey') ?>
+        <input type="hidden" name="invitation_id" value="<?= (int)$invitation['job_id'] ?>">
+        <button type="submit" class="action primary"><?= $escaper->escapeHtml(__('Stop review invitations')) ?></button>
+    </form>
+<?php elseif ($invitation['status'] === 'used'): ?>
+    <p><?= $escaper->escapeHtml(__('This invitation has already been used.')) ?></p>
+<?php elseif ($invitation['status'] === 'sign_in'): ?>
+    <p><?= $escaper->escapeHtml(__('Sign in with the account that placed this order.')) ?></p>
+    <?php if (!$block->loggedIn()): ?>
+        <a href="<?= $escaper->escapeUrl($block->loginUrl()) ?>"><?= $escaper->escapeHtml(__('Sign in')) ?></a>
+    <?php endif; ?>
+<?php elseif ($invitation['status'] === 'invalid'): ?>
+    <p><?= $escaper->escapeHtml($invitation['message']) ?></p>
+<?php endif; ?>
+
+<form id="review-invitation-code-form" action="<?= $escaper->escapeUrl($block->openUrl()) ?>" method="post"
+      <?= $invitation['status'] === 'ready' ? 'hidden' : '' ?>>
+    <?= $block->getBlockHtml('formkey') ?>
+    <div class="field">
+        <label for="review-invitation-code"><?= $escaper->escapeHtml(__('Invitation code')) ?></label>
+        <input type="text" id="review-invitation-code" name="invitation_code" pattern="[a-f0-9]{64}"
+               required maxlength="64" autocomplete="off" spellcheck="false">
+    </div>
+    <button class="action" type="submit"><?= $escaper->escapeHtml(__('Open invitation')) ?></button>
+</form>
+<?php
+$script = <<<'JS'
+(function () {
+    const fragment = window.location.hash.slice(1);
+    if (/^[a-f0-9]{64}$/.test(fragment)) {
+        window.history.replaceState(null, '', window.location.pathname + window.location.search);
+        const input = document.getElementById('review-invitation-code');
+        input.value = fragment;
+        input.form.submit();
+    }
+}());
+JS;
+?>
+<?= /* @noEscape */ $secureRenderer->renderTag('script', [], $script, false) ?>

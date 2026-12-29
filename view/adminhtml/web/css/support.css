@@ -1,0 +1,74 @@
+.kr-response-filters {
+    align-items: end;
+    background: #f8f8f7;
+    border: 1px solid #d6d6d3;
+    display: grid;
+    gap: 1.6rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    margin-block: 0 2.4rem;
+    padding: 1.6rem;
+}
+
+.kr-response-filters label {
+    display: grid;
+    font-weight: 600;
+    gap: .6rem;
+    min-width: 0;
+}
+
+.kr-response-filters select,
+.kr-response-filters input {
+    max-width: 100%;
+    min-width: 0;
+    width: 100%;
+}
+
+.kr-response-filters button {
+    justify-self: start;
+    max-width: 100%;
+}
+
+.kr-response-section {
+    margin-block: 2.4rem 3.2rem;
+}
+
+.kr-response-section h2 {
+    margin-bottom: .8rem;
+}
+
+.kr-response-table {
+    margin-top: 1.6rem;
+    overflow-x: auto;
+}
+
+.kr-response-table:focus-visible {
+    outline: 2px solid #007bdb;
+    outline-offset: 2px;
+}
+
+.kr-response-table .data-grid {
+    min-width: 60rem;
+}
+
+.kr-response-table .data-grid td {
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+}
+
+.kr-response-table tbody th {
+    overflow-wrap: anywhere;
+    padding: 1rem;
+    text-align: start;
+}
+
+.kr-response-table tbody th a {
+    display: block;
+    font-weight: 400;
+    margin-top: .25rem;
+}
+
+.kr-response-table .data-grid .kr-response-total > * {
+    background: #eeefed;
+    border-top: 2px solid #a7a9a4;
+    font-weight: 700;
+}

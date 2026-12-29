@@ -1,0 +1,175 @@
+<?php
+use KramKit\ProductReviews\Block\Comparison;
+use Magento\Framework\Escaper;
+
+/** @var Comparison $block */
+/** @var Escaper $escaper */
+$product = $block->getData('product');
+$children = $block->getData('children');
+$comparison = $block->getData('comparison');
+$error = $block->getData('error');
+$pair = $block->getData('pair');
+$topics = $block->getData('topics');
+$term = $block->getData('term');
+?>
+<div class="kr-comparison">
+    <p>
+        <a href="<?= $escaper->escapeUrl($block->productUrl()) ?>">
+            <?= $escaper->escapeHtml(__('Back to %1', $product->getName())) ?>
+        </a>
+    </p>
+    <?php if ($error !== ''): ?>
+        <p class="kr-comparison-error" role="alert"><?= $escaper->escapeHtml($error) ?></p>
+    <?php endif; ?>
+    <?= /* @noEscape */ $block->pickerHtml() ?>
+
+    <?php if ($pair && $topics): ?>
+        <form class="kr-compare-picker kr-compare-topic" method="get"
+              action="<?= $escaper->escapeUrl($block->getUrl('kramkit_reviews/question/compare', [
+                  '_scope_to_url' => true, '_nosid' => true
+              ])) ?>">
+            <input type="hidden" name="product_id" value="<?= (int)$product->getId() ?>">
+            <input type="hidden" name="left" value="<?= (int)$pair[0] ?>">
+            <input type="hidden" name="right" value="<?= (int)$pair[1] ?>">
+            <input type="hidden" name="___store" value="<?= $escaper->escapeHtmlAttr($block->getData('store_code')) ?>">
+            <div class="kr-compare-picker-fields">
+                <div>
+                    <label for="kr-comparison-topic"><?= $escaper->escapeHtml(__('Discussion topic for both variants')) ?></label>
+                    <select id="kr-comparison-topic" name="topic">
+                        <option value=""><?= $escaper->escapeHtml(__('All topics')) ?></option>
+                        <?php foreach ($topics as $phrase => $label): ?>
+                            <option value="<?= $escaper->escapeHtmlAttr((string)$phrase) ?>"<?= (string)$phrase === $term
+                                ? ' selected' : '' ?>>
+                                <?= $escaper->escapeHtml($label) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <button type="submit" class="action primary"><?= $escaper->escapeHtml(__('Apply topic')) ?></button>
+            </div>
+        </form>
+    <?php endif; ?>
+
+    <?php if ($comparison): ?>
+        <div class="kr-comparison-columns<?= $comparison['reviews_enabled'] ? ' kr-comparison-has-reviews' : '' ?>">
+            <?php foreach ($comparison['columns'] as $variantId => $column): ?>
+                <?php
+                $variant = $children[$variantId];
+                $name = trim((string)$variant['name']);
+                $headingId = 'kr-comparison-variant-' . $variantId;
+                $rated = array_sum($column['distribution']);
+                $total = $rated + $column['unrated'];
+                ?>
+                <article class="kr-comparison-variant" aria-labelledby="<?= $escaper->escapeHtmlAttr($headingId) ?>">
+                    <header>
+                        <h2 id="<?= $escaper->escapeHtmlAttr($headingId) ?>">
+                            <?= $escaper->escapeHtml($name === '' ? $variant['sku'] : $name) ?>
+                        </h2>
+                        <?php if ($name !== ''): ?>
+                            <p><?= $escaper->escapeHtml(__('SKU %1', $variant['sku'])) ?></p>
+                        <?php endif; ?>
+                    </header>
+
+                    <?php if ($comparison['reviews_enabled']): ?>
+                        <section class="kr-comparison-section">
+                            <h3><?= $escaper->escapeHtml(__('Review ratings')) ?></h3>
+                            <?php if ($total): ?>
+                                <p><?= $escaper->escapeHtml($total === 1
+                                    ? __('1 approved review · %1 rated', $rated)
+                                    : __('%1 approved reviews · %2 rated', $total, $rated)) ?></p>
+                                <?php if ($rated): ?>
+                                    <dl class="kr-comparison-ratings">
+                                        <?php foreach ($column['distribution'] as $stars => $count): ?>
+                                            <div>
+                                                <dt><?= $escaper->escapeHtml($stars === 1 ? __('1 star') : __('%1 stars', $stars)) ?></dt>
+                                                <dd>
+                                                    <meter min="0" max="<?= (int)$rated ?>" value="<?= (int)$count ?>"
+                                                           aria-hidden="true"></meter>
+                                                    <span><?= (int)$count ?></span>
+                                                </dd>
+                                            </div>
+                                        <?php endforeach; ?>
+                                    </dl>
+                                <?php endif; ?>
+                                <?php if ($column['unrated']): ?>
+                                    <p><?= $escaper->escapeHtml(__('Without a rating (%1)', $column['unrated'])) ?></p>
+                                <?php endif; ?>
+                            <?php else: ?>
+                                <p><?= $escaper->escapeHtml($term === '' ? __('No approved reviews yet.')
+                                    : __('No approved reviews match this topic.')) ?></p>
+                            <?php endif; ?>
+                        </section>
+
+                        <?php foreach ([
+                            'favorable' => [__('Favorable reviews (4–5 stars)'), $term === ''
+                                ? __('No reviews with 4 or 5 stars yet.') : __('No favorable reviews match this topic.')],
+                            'critical' => [__('Critical reviews (1–3 stars)'), $term === ''
+                                ? __('No reviews with 1 to 3 stars yet.') : __('No critical reviews match this topic.')]
+                        ] as $group => [$label, $empty]): ?>
+                            <section class="kr-comparison-section">
+                                <h3><?= $escaper->escapeHtml($label) ?></h3>
+                                <?php if (!$column[$group]): ?>
+                                    <p><?= $escaper->escapeHtml($empty) ?></p>
+                                <?php else: ?>
+                                    <ul class="kr-comparison-evidence">
+                                        <?php foreach ($column[$group] as $review): ?>
+                                            <?php
+                                            $title = $block->excerpt($review['title'], 100);
+                                            $detail = $block->excerpt($review['detail']);
+                                            ?>
+                                            <li>
+                                                <a href="<?= $escaper->escapeUrl($block->reviewUrl(
+                                                    (int)$variantId,
+                                                    $review['review_id'],
+                                                    $review['stars']
+                                                )) ?>">
+                                                    <?= $escaper->escapeHtml($title !== '' ? $title : __('Read the review')) ?>
+                                                </a>
+                                                <p class="kr-comparison-meta">
+                                                    <?= $escaper->escapeHtml(__('%1 out of 5 stars', $review['stars'])) ?>
+                                                    <?php if ($review['imported']): ?>
+                                                        <span><?= $escaper->escapeHtml(__('Imported review')) ?></span>
+                                                    <?php endif; ?>
+                                                </p>
+                                                <?php if ($detail !== ''): ?>
+                                                    <p><?= $escaper->escapeHtml($detail) ?></p>
+                                                <?php endif; ?>
+                                                <?php if ($review['disclosure'] !== ''): ?>
+                                                    <p class="kr-comparison-meta"><?= $escaper->escapeHtml($review['disclosure']) ?></p>
+                                                <?php endif; ?>
+                                            </li>
+                                        <?php endforeach; ?>
+                                    </ul>
+                                <?php endif; ?>
+                            </section>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+
+                    <section class="kr-comparison-section">
+                        <h3><?= $escaper->escapeHtml(__('Store answers (%1)', $column['answer_count'])) ?></h3>
+                        <?php if (!$column['answers']): ?>
+                            <p><?= $escaper->escapeHtml($term === '' ? __('No published store answers yet.')
+                                : __('No published store answers match this topic.')) ?></p>
+                        <?php else: ?>
+                            <ul class="kr-comparison-evidence">
+                                <?php foreach ($column['answers'] as $answer): ?>
+                                    <?php $question = $block->excerpt($answer['question'], 120); ?>
+                                    <li>
+                                        <a href="<?= $escaper->escapeUrl($block->answerUrl(
+                                            (int)$variantId,
+                                            $answer['question_id'],
+                                            $answer['page']
+                                        )) ?>">
+                                            <?= $escaper->escapeHtml($question !== '' ? $question : __('Read the store answer')) ?>
+                                        </a>
+                                        <p><?= $escaper->escapeHtml($block->excerpt($answer['answer'])) ?></p>
+                                    </li>
+                                <?php endforeach; ?>
+                            </ul>
+                        <?php endif; ?>
+                    </section>
+                </article>
+            <?php endforeach; ?>
+        </div>
+    <?php endif; ?>
+</div>

@@ -1,0 +1,6 @@
+<!--@subject {{trans "The store has answered your product question"}} @-->
+<!--@vars {"var history_url":"Account question history link"} @-->
+{{template config_path="design/email/header_template"}}
+<p>{{trans "You requested a notification when the store answered your question."}}</p>
+<p><a href="{{var history_url}}">{{trans "Sign in to view the answer"}}</a></p>
+{{template config_path="design/email/footer_template"}}
