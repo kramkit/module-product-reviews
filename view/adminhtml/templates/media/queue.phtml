@@ -1,0 +1,104 @@
+<?php
+/** @var \KramKit\ProductReviews\Block\Adminhtml\Media\Queue $block */
+/** @var \Magento\Framework\Escaper $escaper */
+
+$type = $block->type();
+$status = $block->status();
+$storeId = $block->storeId();
+$stores = $block->storeOptions();
+$rows = $block->rows();
+$index = 'kramkit_reviews/media/index';
+$params = ['type' => $type, 'status' => $status, 'store_id' => $storeId];
+?>
+<form class="admin__fieldset" method="get" action="<?= $escaper->escapeUrl($block->getUrl($index)) ?>">
+    <label for="kr-admin-media-type"><?= $escaper->escapeHtml(__('Contribution')) ?></label>
+    <select id="kr-admin-media-type" name="type" class="admin__control-select">
+        <option value="media" <?= $type === 'media' ? 'selected' : '' ?>><?= $escaper->escapeHtml(__('Photos and videos')) ?></option>
+        <option value="prompt" <?= $type === 'prompt' ? 'selected' : '' ?>><?= $escaper->escapeHtml(__('Product experience')) ?></option>
+    </select>
+    <label for="kr-admin-media-status"><?= $escaper->escapeHtml(__('Status')) ?></label>
+    <select id="kr-admin-media-status" name="status" class="admin__control-select">
+        <?php foreach ($block->statuses() as $key => $label): ?>
+            <option value="<?= $escaper->escapeHtmlAttr($key) ?>" <?= $status === $key ? 'selected' : '' ?>>
+                <?= $escaper->escapeHtml($label) ?>
+            </option>
+        <?php endforeach; ?>
+    </select>
+    <label for="kr-admin-media-store"><?= $escaper->escapeHtml(__('Store view')) ?></label>
+    <select id="kr-admin-media-store" name="store_id" class="admin__control-select">
+        <option value="0"><?= $escaper->escapeHtml(__('All assigned views')) ?></option>
+        <?php foreach ($stores as $id => $store): ?>
+            <option value="<?= (int)$id ?>" <?= $storeId === (int)$id ? 'selected' : '' ?>>
+                <?= $escaper->escapeHtml($store->getName()) ?>
+            </option>
+        <?php endforeach; ?>
+    </select>
+    <button type="submit" class="action-default"><?= $escaper->escapeHtml(__('Apply filters')) ?></button>
+</form>
+<?php if (!$rows): ?>
+    <p><?= $escaper->escapeHtml(__('No contributions match these filters.')) ?></p>
+<?php endif; ?>
+<?php foreach (array_slice($rows, 0, $block::PAGE_SIZE) as $row): ?>
+    <?php
+    $id = (int)$row['id'];
+    $preview = ['id' => $id];
+    $canPreview = $type === 'media' && in_array($row['status'], ['pending', 'published'], true);
+    ?>
+    <section class="admin__fieldset" aria-labelledby="kr-media-title-<?= (int)$id ?>">
+        <h2 id="kr-media-title-<?= (int)$id ?>"><?= $escaper->escapeHtml(__('Review #%1 on %2', $row['review_id'], $row['sku'])) ?></h2>
+        <p><?= $escaper->escapeHtml(__('%1 · Submitted %2 (UTC)', $stores[(int)$row['store_id']]->getName(), $row['created_at'])) ?></p>
+        <p>
+            <a href="<?= $escaper->escapeUrl($block->getUrl('review/product/edit', ['id' => $row['review_id']])) ?>">
+                <?= $escaper->escapeHtml(__('Open native review')) ?>
+            </a>
+            <a href="<?= $escaper->escapeUrl($block->getUrl('kramkit_reviews/engagement/index', ['review_id' => $row['review_id']])) ?>">
+                <?= $escaper->escapeHtml(__('Review abuse reports')) ?>
+            </a>
+        </p>
+        <?php if ($type === 'prompt'): ?>
+            <strong><?= $escaper->escapeHtml($block->prompt($row['prompt'])) ?></strong>
+            <p><?= $escaper->escapeHtml($row['response']) ?> <?= $escaper->escapeHtml($block->unit($row['prompt'], $row['unit'])) ?></p>
+        <?php elseif ($canPreview): ?>
+            <p><?= $escaper->escapeHtml($row['caption']) ?></p>
+            <?php if ($row['kind'] === 'photo'): ?>
+                <a href="<?= $escaper->escapeUrl($block->getUrl('kramkit_reviews/media/preview', $preview)) ?>">
+                    <img loading="lazy" width="180" src="<?= $escaper->escapeUrl($block->getUrl('kramkit_reviews/media/preview', $preview)) ?>"
+                         alt="<?= $escaper->escapeHtmlAttr($row['caption']) ?>">
+                </a>
+            <?php else: ?>
+                <video controls preload="none" width="320" aria-label="<?= $escaper->escapeHtmlAttr($row['caption']) ?>">
+                    <source src="<?= $escaper->escapeUrl($block->getUrl('kramkit_reviews/media/preview', $preview)) ?>" type="video/mp4">
+                    <track kind="captions" default label="<?= $escaper->escapeHtmlAttr(__('Shopper-provided captions')) ?>"
+                           src="<?= $escaper->escapeUrl($block->getUrl('kramkit_reviews/media/preview', $preview + ['track' => 1])) ?>">
+                </video>
+                <p><?= $escaper->escapeHtml($row['transcript']) ?></p>
+            <?php endif; ?>
+            <p><?= $escaper->escapeHtml(__('Sharing permission confirmed at upload, statement %1.', $row['rights_version'])) ?></p>
+        <?php endif; ?>
+        <?php if ($block->decisions($row['status'])): ?>
+            <form method="post" action="<?= $escaper->escapeUrl($block->getUrl('kramkit_reviews/media/save')) ?>">
+                <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($block->formKey()) ?>">
+                <input type="hidden" name="type" value="<?= $escaper->escapeHtmlAttr($type) ?>">
+                <input type="hidden" name="id" value="<?= (int)$id ?>">
+                <input type="hidden" name="revision" value="<?= (int)$row['revision'] ?>">
+                <label for="kr-reason-<?= (int)$id ?>"><?= $escaper->escapeHtml(__('Reason (required for decline or withdrawal)')) ?></label>
+                <input type="text" class="admin__control-text" name="reason" maxlength="240" id="kr-reason-<?= (int)$id ?>">
+                <?php foreach ($block->decisions($row['status']) as $decision => $label): ?>
+                    <button type="submit" class="action-default" name="status" value="<?= $escaper->escapeHtmlAttr($decision) ?>">
+                        <?= $escaper->escapeHtml($label) ?>
+                    </button>
+                <?php endforeach; ?>
+            </form>
+        <?php endif; ?>
+    </section>
+<?php endforeach; ?>
+<?php if ($block->page() > 1): ?>
+    <a href="<?= $escaper->escapeUrl($block->getUrl($index, $params + ['page' => $block->page() - 1])) ?>">
+        <?= $escaper->escapeHtml(__('Previous')) ?>
+    </a>
+<?php endif; ?>
+<?php if (count($rows) > $block::PAGE_SIZE): ?>
+    <a href="<?= $escaper->escapeUrl($block->getUrl($index, $params + ['page' => $block->page() + 1])) ?>">
+        <?= $escaper->escapeHtml(__('Next')) ?>
+    </a>
+<?php endif; ?>

@@ -1,0 +1,38 @@
+.kk-topic-recommendations-filters {
+    align-items: end;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.kk-topic-recommendations-filters .admin__field-label {
+    display: block;
+    margin-bottom: .5rem;
+}
+
+.kk-topic-recommendations section + section {
+    margin-top: 2.5rem;
+}
+
+.kk-topic-recommendations-existing {
+    margin: 0 0 1rem 2rem;
+}
+
+.kk-topic-recommendations-variants {
+    color: #575757;
+    margin-top: .5rem;
+}
+
+.kk-topic-recommendations-excerpt {
+    max-width: 55ch;
+    overflow-wrap: anywhere;
+}
+
+.kk-topic-recommendations-excerpt:last-child {
+    margin-bottom: 0;
+}
+
+.kk-topic-recommendations-approval {
+    margin-top: 1.5rem;
+}

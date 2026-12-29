@@ -1,0 +1,425 @@
+.kr-discussion {
+    --kr-line: #d9e1df;
+    --kr-muted: #53615e;
+    --kr-teal: #086455;
+    color: #1a302c;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+
+.kr-discussion .kr-search {
+    max-width: 68rem;
+}
+
+.kr-discussion label,
+.kr-discussion summary {
+    font-weight: 600;
+}
+
+.kr-discussion summary {
+    cursor: pointer;
+    padding: 1.4rem 0;
+}
+
+.kr-discussion summary::marker {
+    color: var(--kr-teal);
+}
+
+.kr-discussion .kr-search-fields {
+    display: flex;
+    gap: .8rem;
+    margin-top: .6rem;
+}
+
+.kr-discussion input[type="search"] {
+    height: 4.2rem;
+    min-width: 0;
+    width: 100%;
+}
+
+.kr-discussion .action.primary {
+    background: var(--kr-teal);
+    border: 1px solid var(--kr-teal);
+    flex-shrink: 0;
+    min-height: 4.2rem;
+    overflow-wrap: normal;
+    padding: .8rem 2rem;
+}
+
+.kr-discussion .action.primary:hover {
+    background: #074e43;
+}
+
+.kr-discussion a,
+.kr-discussion a:visited,
+.kr-discussion .kr-ask summary {
+    color: var(--kr-teal);
+}
+
+.kr-discussion :focus-visible {
+    outline: 2px solid var(--kr-teal);
+    outline-offset: 3px;
+}
+
+.kr-discussion .kr-feedback:not(:empty),
+.kr-discussion .kr-applied,
+.kr-discussion nav {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+}
+
+.kr-discussion .kr-sources {
+    display: grid;
+    gap: 1rem 4rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 33rem), 1fr));
+    margin: .8rem 0 2rem;
+}
+
+.kr-discussion .kr-sources section {
+    min-width: 0;
+}
+
+.kr-discussion h3 {
+    font-size: 1.8rem;
+    font-weight: 600;
+    margin: 1.6rem 0 1.2rem;
+}
+
+.kr-discussion .kr-answer,
+.kr-discussion .kr-review,
+.kr-discussion .kr-ask {
+    border-top: 1px solid var(--kr-line);
+}
+
+.kr-discussion .kr-review,
+.kr-discussion .kr-answer[open] {
+    padding-bottom: 1.4rem;
+}
+
+.kr-discussion .kr-review {
+    padding-top: 1.4rem;
+}
+
+.kr-discussion .kr-review p {
+    margin: .6rem 0;
+    white-space: pre-line;
+}
+
+.kr-discussion .kr-stars {
+    color: #945100;
+    display: inline-block;
+    letter-spacing: .1em;
+    margin-right: .8rem;
+}
+
+.kr-discussion .kr-ratings {
+    margin-bottom: 1.5rem;
+}
+
+.kr-discussion .kr-rating {
+    align-items: center;
+    display: grid;
+    gap: 1.2rem;
+    grid-template-columns: minmax(6rem, max-content) 1fr minmax(2rem, max-content);
+    min-height: 3rem;
+    padding: 0 .8rem;
+}
+
+.kr-discussion .kr-rating[aria-current="true"] {
+    background: #e1f3ee;
+    font-weight: 700;
+}
+
+.kr-discussion meter {
+    background: none;
+    border: 0;
+    height: 1.6rem;
+    width: 100%;
+}
+
+.kr-discussion meter::-webkit-meter-bar {
+    background: #e7eeec;
+    border: 0;
+}
+
+.kr-discussion meter::-webkit-meter-optimum-value {
+    background: var(--kr-teal);
+}
+
+.kr-discussion meter::-moz-meter-bar {
+    background: var(--kr-teal);
+}
+
+.kr-discussion small,
+.kr-discussion span.kr-rating,
+.kr-discussion #kr-question-help {
+    color: var(--kr-muted);
+    font-size: 1.3rem;
+}
+
+.kr-discussion .kr-ask {
+    max-width: 68rem;
+}
+
+.kr-discussion .kr-ask summary {
+    font-size: 1.6rem;
+}
+
+.kr-discussion .kr-ask textarea {
+    margin-top: .6rem;
+    min-height: 9rem;
+}
+
+.kr-discussion .kr-ask [hidden] {
+    display: none;
+}
+
+@media (max-width: 480px) {
+    .kr-discussion .kr-search-fields {
+        flex-direction: column;
+    }
+}
+
+.kr-discussion .kr-choices,
+.kr-discussion .kr-vote,
+.kr-discussion .kr-meta {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .55em;
+    margin-block: .85em;
+}
+
+.kr-discussion .kr-choices a,
+.kr-discussion .kr-vote button {
+    background: #fff;
+    border: 1px solid #a5bdb7;
+    border-radius: .42em;
+    color: var(--kr-teal);
+    font-weight: 600;
+    line-height: 1.4;
+    padding: .5em .8em;
+}
+
+.kr-discussion .kr-choices a[aria-current="true"],
+.kr-discussion .kr-choices a:hover,
+.kr-discussion .action.primary {
+    background: var(--kr-teal);
+    color: #fff;
+}
+
+.kr-discussion .kr-meta small {
+    background: #e8f5ef;
+    border-radius: .4em;
+    color: #0c5549;
+    padding: .25em .6em;
+}
+
+.kr-discussion .kr-note,
+.kr-discussion .kr-suggestions {
+    background: #f2f7f6;
+    border-inline-start: 3px solid var(--kr-teal);
+    margin-block: 1em;
+    padding: .85em 1em;
+}
+
+.kr-discussion .kr-note > *,
+.kr-discussion .kr-contribute label,
+.kr-discussion .kr-ask label {
+    display: block;
+    margin-block: .5em;
+}
+
+.kr-discussion input[type="search"],
+.kr-discussion textarea {
+    background: #fff;
+    border: 1px solid #91aaa4;
+    border-radius: .3em;
+    padding: .5em;
+    width: 100%;
+}
+
+.kr-discussion h3 {
+    font-size: 1.18em;
+    font-weight: 600;
+    margin-block: 1em;
+}
+
+.kr-discussion .kr-answer:target,
+.kr-discussion .kr-review:target {
+    outline: 2px solid var(--kr-teal);
+    outline-offset: 4px;
+}
+
+.kr-discussion .kr-topics {
+    border-bottom: 1px solid var(--kr-line);
+    margin: .4em 0 .85em;
+    padding-bottom: .3em;
+}
+
+.kr-discussion .kr-topics > summary {
+    color: var(--kr-teal);
+    padding: .55em 0;
+}
+
+.kr-discussion .kr-topics nav {
+    display: grid;
+    gap: .6em;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15em), 1fr));
+    margin: 0 0 .65em;
+}
+
+.kr-discussion .kr-topics a {
+    border: 1px solid #a5bdb7;
+    border-radius: .45em;
+    padding: .62em .85em;
+    text-decoration: none;
+}
+
+.kr-discussion .kr-topics a:hover,
+.kr-discussion .kr-topics a[aria-current="true"] {
+    background: #eff8f4;
+    border-color: var(--kr-teal);
+}
+
+.kr-discussion .kr-topics small {
+    color: var(--kr-muted);
+    display: block;
+}
+
+.kr-discussion .kr-topic-status:not(:empty) {
+    margin: .4em 0;
+}
+
+.kr-discussion mark {
+    background: #ffe493;
+    color: #382507;
+    border-radius: .15em;
+}
+
+.kr-discussion [hidden] {
+    display: none !important;
+}
+
+.kr-discussion .kr-related {
+    background: #f2f7f6;
+    border-radius: .5em;
+    margin-block: 1em;
+    padding: .8em 1em;
+}
+
+.kr-discussion .kr-related button {
+    background: #fff;
+    border: 1px solid var(--kr-teal);
+    border-radius: .35em;
+    color: var(--kr-teal);
+    padding: .55em .8em;
+}
+
+.kr-discussion .kr-related button:disabled {
+    cursor: default;
+    opacity: .65;
+}
+
+.kr-discussion .kr-related small {
+    display: block;
+    margin-top: .35em;
+}
+
+.kr-discussion .kr-related [role="status"]:not(:empty) {
+    font-weight: 600;
+    margin-top: .8em;
+}
+
+.kr-discussion .kr-related summary {
+    padding: .55em 0;
+}
+
+.kr-compare-picker,
+.kr-comparison {
+    --kr-compare-ink: #18332c;
+    --kr-compare-muted: #4c615a;
+    --kr-compare-line: #ccd9d3;
+    --kr-compare-surface: #f3f8f5;
+    --kr-compare-accent: #086455;
+    color: var(--kr-compare-ink);
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+
+.kr-compare-picker {
+    background: var(--kr-compare-surface);
+    border: 1px solid var(--kr-compare-line);
+    border-radius: .5rem;
+    margin-block: 1rem;
+    padding: 1rem;
+}
+
+.kr-compare-picker fieldset {
+    border: 0;
+    margin: 0;
+    min-width: 0;
+    padding: 0;
+}
+
+.kr-compare-picker legend {
+    font-weight: 700;
+    margin: 0 0 .5rem;
+    padding: 0;
+}
+
+.kr-compare-picker-fields {
+    align-items: end;
+    display: grid;
+    gap: .75rem;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.kr-compare-picker-fields > div {
+    min-width: 0;
+}
+
+.kr-compare-picker label {
+    display: block;
+    font-weight: 600;
+    margin: 0 0 .3rem;
+}
+
+.kr-compare-picker select {
+    background-color: #fff;
+    border: 1px solid #71857d;
+    border-radius: .25rem;
+    color: var(--kr-compare-ink);
+    min-height: 44px;
+    width: 100%;
+}
+
+.kr-compare-picker .action.primary {
+    background: var(--kr-compare-accent);
+    border: 1px solid var(--kr-compare-accent);
+    border-radius: .25rem;
+    color: #fff;
+    justify-content: center;
+    min-height: 44px;
+    padding: .55rem 1rem;
+}
+
+.kr-compare-picker .action.primary:hover {
+    background: #074d42;
+    border-color: #074d42;
+}
+
+.kr-compare-picker :focus-visible,
+.kr-comparison :focus-visible {
+    outline: 2px solid var(--kr-compare-accent);
+    outline-offset: 3px;
+}
+
+@media (min-width: 48em) {
+    .kr-compare-picker-fields {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) max-content;
+    }
+}

@@ -1,0 +1,16 @@
+<!--@subject {{trans "Tell us about the products you ordered"}} @-->
+<!--@vars {
+"var review_url":"Review form link",
+"var opt_out_url":"Review invitation opt-out link",
+"var code":"Review invitation code",
+"var incentive":"Optional incentive disclosure"
+} @-->
+{{template config_path="design/email/header_template"}}
+<p>{{trans "How did the products in your order work for you? We welcome your honest experience at any rating."}}</p>
+<p><a href="{{var review_url}}">{{trans "Review your products"}}</a></p>
+<p>{{trans "If the link does not fill in your invitation code, copy this code into the form:"}} <strong>{{var code}}</strong></p>
+{{if incentive}}
+<p>{{trans "Incentive offered on the same terms for any rating:"}} {{var incentive}}</p>
+{{/if}}
+<p><a href="{{var opt_out_url}}">{{trans "Stop receiving review invitations"}}</a></p>
+{{template config_path="design/email/footer_template"}}

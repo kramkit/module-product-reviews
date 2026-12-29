@@ -1,0 +1,52 @@
+<?php
+/** @var \KramKit\ProductReviews\Block\Media\Panel $block */
+/** @var \Magento\Framework\Escaper $escaper */
+?>
+<?php if ($block->getData('contribution_url')): ?>
+    <p><a href="<?= $escaper->escapeUrl($block->getData('contribution_url')) ?>">
+        <?= $escaper->escapeHtml(__('Add photos, video or product experience to your review')) ?>
+    </a></p>
+<?php endif; ?>
+<?php foreach ($block->getData('contributions') as $contributions): ?>
+    <?php if ($contributions['prompts']): ?>
+        <dl class="kr-product-experience">
+            <?php foreach ($contributions['prompts'] as $response): ?>
+                <dt><?= $escaper->escapeHtml($block->label($response['prompt'])) ?></dt>
+                <dd><?= $escaper->escapeHtml($response['response']) ?>
+                    <?= $escaper->escapeHtml($block->unit($response['prompt'], $response['unit'])) ?></dd>
+            <?php endforeach; ?>
+        </dl>
+    <?php endif; ?>
+    <?php if ($contributions['media']): ?>
+        <ul class="kr-review-media" aria-label="<?= $escaper->escapeHtmlAttr(__('Customer review photos and videos')) ?>">
+            <?php foreach ($contributions['media'] as $item): ?>
+                <li>
+                    <figure>
+                        <?php if ($item['kind'] === 'photo'): ?>
+                            <a href="<?= $escaper->escapeUrl($item['url']) ?>">
+                                <img src="<?= $escaper->escapeUrl($item['url']) ?>"
+                                     alt="<?= $escaper->escapeHtmlAttr($item['caption']) ?>"
+                                     loading="lazy" decoding="async" width="180">
+                            </a>
+                        <?php else: ?>
+                            <video controls preload="none" playsinline width="300"
+                                   aria-label="<?= $escaper->escapeHtmlAttr($item['caption']) ?>">
+                                <source src="<?= $escaper->escapeUrl($item['url']) ?>" type="video/mp4">
+                                <track kind="captions" default
+                                       label="<?= $escaper->escapeHtmlAttr(__('Shopper-provided captions')) ?>"
+                                       src="<?= $escaper->escapeUrl($item['captions_url']) ?>">
+                            </video>
+                        <?php endif; ?>
+                        <figcaption><?= $escaper->escapeHtml($item['caption']) ?></figcaption>
+                    </figure>
+                    <?php if ($item['kind'] === 'video'): ?>
+                        <details>
+                            <summary><?= $escaper->escapeHtml(__('Video transcript')) ?></summary>
+                            <p><?= $escaper->escapeHtml($item['transcript']) ?></p>
+                        </details>
+                    <?php endif; ?>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+    <?php endif; ?>
+<?php endforeach; ?>

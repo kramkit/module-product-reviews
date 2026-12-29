@@ -1,0 +1,349 @@
+<?php
+/** @var \KramKit\ProductReviews\Block\Adminhtml\QuestionQueue $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$result = $block->getQueuePage();
+$filters = $result['filters'];
+$page = $filters['page'];
+$statuses = $block->getStatuses();
+$workloadLabels = $block->getWorkloadLabels();
+$storeNames = $block->getStoreNames();
+$reasons = $block->getReasons();
+$indexRoute = 'kramkit_reviews/question/index';
+$indexUrl = $block->getUrl($indexRoute);
+$saveUrl = $block->getUrl('kramkit_reviews/question/save', ['_query' => $filters]);
+$formKey = $block->getFormKey();
+$canRoute = $block->allows('route');
+?>
+<div class="kramkit-question-queue">
+    <form class="kramkit-question-queue__filters" action="<?= $escaper->escapeUrl($indexUrl) ?>" method="get">
+        <div class="admin__field">
+            <label class="admin__field-label" for="kramkit-question-status">
+                <?= $escaper->escapeHtml(__('Queue')) ?>
+            </label>
+            <select id="kramkit-question-status" class="admin__control-select" name="status">
+                <?php foreach ($block->getQueueFilters() as $status => $label): ?>
+                    <option value="<?= $escaper->escapeHtmlAttr($status) ?>"<?= $status === $filters['status']
+                        ? ' selected' : '' ?>>
+                        <?= $escaper->escapeHtml($label) ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <div class="admin__field">
+            <label class="admin__field-label" for="kramkit-question-store">
+                <?= $escaper->escapeHtml(__('Store View')) ?>
+            </label>
+            <select id="kramkit-question-store" class="admin__control-select" name="store_id">
+                <option value="0"><?= $escaper->escapeHtml(__('All Store Views')) ?></option>
+                <?php foreach ($storeNames as $storeId => $storeName): ?>
+                    <option value="<?= (int)$storeId ?>"<?= (int)$storeId === $filters['store_id']
+                        ? ' selected' : '' ?>>
+                        <?= $escaper->escapeHtml($storeName) ?>
+                    </option>
+                <?php endforeach; ?>
+                <?php if ($filters['store_id'] && !isset($storeNames[$filters['store_id']])): ?>
+                    <option value="<?= (int)$filters['store_id'] ?>" selected>
+                        <?= $escaper->escapeHtml(__('Store View #%1', $filters['store_id'])) ?>
+                    </option>
+                <?php endif; ?>
+            </select>
+        </div>
+        <div class="admin__field">
+            <label class="admin__field-label" for="kramkit-question-sku">
+                <?= $escaper->escapeHtml(__('Product SKU')) ?>
+            </label>
+            <input type="text" id="kramkit-question-sku" class="admin__control-text" name="sku"
+                   value="<?= $escaper->escapeHtmlAttr($filters['sku']) ?>">
+        </div>
+        <div class="admin__field">
+            <label class="admin__field-label" for="kramkit-question-audience">
+                <?= $escaper->escapeHtml(__('Audience')) ?>
+            </label>
+            <select id="kramkit-question-audience" class="admin__control-select" name="audience">
+                <?php foreach ($block->getAudiences() as $audience => $label): ?>
+                    <option value="<?= $escaper->escapeHtmlAttr($audience) ?>"<?= $audience === $filters['audience']
+                        ? ' selected' : '' ?>>
+                        <?= $escaper->escapeHtml($label) ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <div class="admin__field">
+            <label class="admin__field-label" for="kramkit-question-team">
+                <?= $escaper->escapeHtml(__('Support Team')) ?>
+            </label>
+            <select id="kramkit-question-team" class="admin__control-select" name="team">
+                <?php foreach ($result['team_options'] as $code => $label): ?>
+                    <option value="<?= $escaper->escapeHtmlAttr($code) ?>"<?= $code === $filters['team']
+                        ? ' selected' : '' ?>><?= $escaper->escapeHtml($label) ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <div class="admin__field">
+            <label class="admin__field-label" for="kramkit-question-sort">
+                <?= $escaper->escapeHtml(__('Sort By')) ?>
+            </label>
+            <select id="kramkit-question-sort" class="admin__control-select" name="sort">
+                <?php foreach ($block->getSortOptions() as $sort => $label): ?>
+                    <option value="<?= $escaper->escapeHtmlAttr($sort) ?>"<?= $sort === $filters['sort']
+                        ? ' selected' : '' ?>>
+                        <?= $escaper->escapeHtml($label) ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <div class="kramkit-question-queue__actions">
+            <button class="action-secondary" type="submit"><?= $escaper->escapeHtml(__('Apply Filters')) ?></button>
+            <a href="<?= $escaper->escapeUrl($indexUrl) ?>"><?= $escaper->escapeHtml(__('Reset Filters')) ?></a>
+        </div>
+    </form>
+
+    <nav class="kramkit-question-queue__workload" aria-label="<?= $escaper->escapeHtmlAttr(__('Open Workload')) ?>">
+        <?php foreach ($workloadLabels as $status => $label): ?>
+            <?php $metric = $status === 'pending' ? 'open' : $status; ?>
+            <a href="<?= $escaper->escapeUrl($block->getUrl($indexRoute, [
+                '_query' => array_replace($filters, ['status' => $status, 'page' => 1]),
+            ])) ?>"<?= $status === $filters['status'] ? ' aria-current="true"' : '' ?>>
+                <?= $escaper->escapeHtml($label) ?>
+                <strong><?= (int)$result['workload'][$metric] ?></strong>
+            </a>
+        <?php endforeach; ?>
+        <?php if ($block->allows('support')): ?>
+            <a href="<?= $escaper->escapeUrl($block->getUrl('kramkit_reviews/support/index', [
+                '_query' => array_filter(['store_id' => $filters['store_id'], 'audience' => $filters['audience']]),
+            ])) ?>"><?= $escaper->escapeHtml(__('Question Response Report')) ?></a>
+        <?php endif; ?>
+    </nav>
+    <?php if (in_array(true, array_column($result['items'], 'calendar_warning'), true)): ?>
+        <p class="message message-warning">
+            <?= $escaper->escapeHtml(__('Check the store calendar. Invalid calendars use continuous coverage.')) ?>
+        </p>
+    <?php endif; ?>
+
+    <?php if (!$result['items']): ?>
+        <p class="message message-notice">
+            <?= $escaper->escapeHtml(__('No product questions match these filters.')) ?>
+        </p>
+    <?php else: ?>
+        <div class="kramkit-question-queue__summary">
+            <strong><?= $escaper->escapeHtml(__('Total Questions (%1)', $result['total'])) ?></strong>
+            <span>
+                <?= $escaper->escapeHtml(
+                    __('Private answers stay in the customer account. Public answers appear on this store view.')
+                ) ?>
+            </span>
+        </div>
+        <ul class="kramkit-question-queue__list">
+            <?php foreach ($result['items'] as $item): ?>
+                <?php
+                $id = (int)$item['question_id'];
+                $storeName = $storeNames[$item['store_id']] ?? __('Store View #%1', $item['store_id']);
+                $teams = $result['teams'][$item['store_id']] ?? [];
+                $currentTeam = (string)$item['team_code'];
+                $canEditDraft = !$item['assigned_to'] || (int)$item['assigned_to'] === $result['admin_id'];
+                $submitted = str_replace(' ', 'T', $item['created_at']) . 'Z';
+                ?>
+                <li class="kramkit-question-queue__row">
+                    <div class="kramkit-question-queue__submission">
+                        <div class="kramkit-question-queue__heading">
+                            <h2 id="kramkit-question-heading-<?= (int)$id ?>">
+                                <?= $escaper->escapeHtml(__('Question #%1', $id)) ?>
+                            </h2>
+                            <span class="kramkit-question-queue__status"
+                                  data-status="<?= $escaper->escapeHtmlAttr($item['status']) ?>">
+                                <?= $escaper->escapeHtml($item['status'] === 'published' && $item['is_private']
+                                    ? __('Answered') : ($statuses[$item['status']] ?? $item['status'])) ?>
+                            </span>
+                        </div>
+                        <dl class="kramkit-question-queue__metadata">
+                            <dt><?= $escaper->escapeHtml(__('Audience')) ?></dt>
+                            <dd><strong><?= $escaper->escapeHtml($item['is_private']
+                                ? __('Private · customer account only') : __('Public after approval')) ?></strong></dd>
+                            <dt><?= $escaper->escapeHtml(__('Age')) ?></dt>
+                            <dd><?= $escaper->escapeHtml(__('%1 hours', $item['hours'])) ?>
+                                <?php if ($item['overdue']): ?>
+                                    <strong class="message message-warning"><?= $escaper->escapeHtml(__('Overdue')) ?></strong>
+                                <?php endif; ?>
+                            </dd>
+                            <?php if ($item['due']): ?>
+                                <dt><?= $escaper->escapeHtml(__('Due')) ?></dt>
+                                <dd><?= $escaper->escapeHtml(__('%1 UTC', $item['due'])) ?></dd>
+                                <?php if ($item['waiting_since']): ?>
+                                    <dt><?= $escaper->escapeHtml(__('Reopened')) ?></dt>
+                                    <dd><?= $escaper->escapeHtml(__('%1 UTC', $item['waiting_since'])) ?></dd>
+                                <?php endif; ?>
+                            <?php endif; ?>
+                            <?php if ($item['first_answered_at']): ?>
+                                <dt><?= $escaper->escapeHtml(__('First answer')) ?></dt>
+                                <dd><?= $escaper->escapeHtml(__('%1 UTC', $item['first_answered_at'])) ?></dd>
+                            <?php endif; ?>
+                            <dt><?= $escaper->escapeHtml(__('Team')) ?></dt>
+                            <dd><?= $escaper->escapeHtml($currentTeam === '' ? __('No team')
+                                : ($teams[$currentTeam]['label'] ?? __('Retired team (%1)', $currentTeam))) ?></dd>
+                            <dt><?= $escaper->escapeHtml(__('Owner')) ?></dt>
+                            <dd><?= $escaper->escapeHtml($item['assigned_to']
+                                ? __('Admin #%1', $item['assigned_to']) : __('Unassigned')) ?></dd>
+                            <dt><?= $escaper->escapeHtml(__('Product SKU')) ?></dt>
+                            <dd><?= $escaper->escapeHtml($item['sku']) ?></dd>
+                            <dt><?= $escaper->escapeHtml(__('Store View')) ?></dt>
+                            <dd><?= $escaper->escapeHtml($storeName) ?></dd>
+                            <dt><?= $escaper->escapeHtml(__('Submitted')) ?></dt>
+                            <dd>
+                                <time datetime="<?= $escaper->escapeHtmlAttr($submitted) ?>">
+                                    <?= $escaper->escapeHtml(__('%1 UTC', $item['created_at'])) ?>
+                                </time>
+                            </dd>
+                        </dl>
+                        <p class="kramkit-question-queue__question"><?= $escaper->escapeHtml($item['question']) ?></p>
+                        <details>
+                            <summary><?= $escaper->escapeHtml(__('Decision history')) ?></summary>
+                            <?php foreach ($item['history'] as $log): ?>
+                                <p><?= $escaper->escapeHtml(__('%1 UTC · #%2 · %3 · %4 %5', $log['created_at'],
+                                    $log['admin_id'], $log['status'], $log['reason'] ?? '', $log['source_id']
+                                        ? __('Source #%1 v%2', $log['source_id'], $log['source_revision']) : '')) ?>
+                                    <?php if ($log['team_code'] || $log['status'] === 'route'): ?>
+                                        <?= $escaper->escapeHtml($log['team_code']
+                                            ? __('Team %1', $log['team_code']) : __('No team')) ?>
+                                    <?php endif; ?>
+                                </p>
+                            <?php endforeach; ?>
+                        </details>
+                    </div>
+                    <?php if ($item['status'] !== 'erased'): ?>
+                    <form class="kramkit-question-queue__moderation" method="post"
+                          action="<?= $escaper->escapeUrl($saveUrl) ?>"
+                          aria-labelledby="kramkit-question-heading-<?= (int)$id ?>">
+                        <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($formKey) ?>">
+                        <input type="hidden" name="question_id" value="<?= (int)$id ?>">
+                        <input type="hidden" name="revision" value="<?= (int)$item['revision'] ?>">
+                        <div class="admin__field">
+                            <label class="admin__field-label" for="kramkit-question-answer-<?= (int)$id ?>">
+                                <?= $escaper->escapeHtml($item['is_private'] ? __('Private Answer') : __('Public Answer')) ?>
+                            </label>
+                            <textarea id="kramkit-question-answer-<?= (int)$id ?>" name="answer" rows="4"
+                                      class="admin__control-textarea"
+                                      aria-describedby="kramkit-question-answer-help-<?= (int)$id ?>"
+                            ><?= $escaper->escapeHtml($item['draft'] ?? $item['answer'] ?? '') ?></textarea>
+                            <div class="admin__field-note" id="kramkit-question-answer-help-<?= (int)$id ?>">
+                                <?= $escaper->escapeHtml(__('Required to publish. Maximum 2,000 characters.')) ?>
+                            </div>
+                        </div>
+                        <?php if ($item['status'] === 'pending'): ?>
+                            <div class="kramkit-question-queue__actions">
+                                <?php if (!$item['assigned_to']): ?>
+                                    <button name="status" value="assign"><?= $escaper->escapeHtml(__('Assign to Me')) ?></button>
+                                <?php elseif ($canEditDraft || $canRoute): ?>
+                                    <button name="status" value="release"><?= $escaper->escapeHtml(__('Unassign')) ?></button>
+                                <?php endif; ?>
+                                <?php if ($canEditDraft): ?>
+                                    <button name="status" value="draft"><?= $escaper->escapeHtml(__('Save Draft')) ?></button>
+                                <?php endif; ?>
+                            </div>
+                            <?php if ($canRoute && ($teams || $currentTeam !== '')): ?>
+                                <details>
+                                    <summary><?= $escaper->escapeHtml(__('Transfer to another team')) ?></summary>
+                                    <p><?= $escaper->escapeHtml(__('Transfers release the owner and keep the saved draft.')) ?></p>
+                                    <label for="kr-route-<?= (int)$id ?>"><?= $escaper->escapeHtml(__('New team')) ?></label>
+                                    <select class="admin__control-select" id="kr-route-<?= (int)$id ?>" name="team_code">
+                                        <?php if ($currentTeam !== ''): ?>
+                                            <option value=""><?= $escaper->escapeHtml(__('No team')) ?></option>
+                                        <?php endif; ?>
+                                        <?php foreach ($teams as $code => $team): ?>
+                                            <?php if ($code !== $currentTeam): ?>
+                                                <option value="<?= $escaper->escapeHtmlAttr($code) ?>">
+                                                    <?= $escaper->escapeHtml($team['label']) ?>
+                                                </option>
+                                            <?php endif; ?>
+                                        <?php endforeach; ?>
+                                    </select>
+                                    <button name="status" value="route"><?= $escaper->escapeHtml(__('Transfer')) ?></button>
+                                </details>
+                            <?php endif; ?>
+                        <?php endif; ?>
+                        <?php if ($block->allows('publish')): ?>
+                        <?php if ($item['suggestions']): ?>
+                            <details>
+                                <summary><?= $escaper->escapeHtml(__('Reuse an existing answer instead of the draft')) ?></summary>
+                                <label><input type="radio" name="source" value="" checked>
+                                    <?= $escaper->escapeHtml(__('Use the text above')) ?></label>
+                                <?php foreach ($item['suggestions'] as $source): ?>
+                                    <p><label>
+                                        <input type="radio" name="source"
+                                               value="<?= (int)$source['question_id'] ?>/<?= (int)$source['revision'] ?>">
+                                        <?= $escaper->escapeHtml(__('#%1 · %2 — %3', $source['question_id'],
+                                            $source['question'], $source['answer'])) ?>
+                                    </label></p>
+                                <?php endforeach; ?>
+                            </details>
+                        <?php endif; ?>
+                        <div class="admin__field">
+                            <label class="admin__field-label" for="kramkit-question-reason-<?= (int)$id ?>">
+                                <?= $escaper->escapeHtml(__('Decline Reason')) ?>
+                            </label>
+                            <select name="reason" id="kramkit-question-reason-<?= (int)$id ?>"
+                                    class="admin__control-select">
+                                <option value=""><?= $escaper->escapeHtml(__('Select a Reason')) ?></option>
+                                <?php foreach ($reasons as $reason => $reasonLabel): ?>
+                                    <option value="<?= $escaper->escapeHtmlAttr($reason) ?>"
+                                        <?= $reason === $item['reason'] ? 'selected' : '' ?>>
+                                        <?= $escaper->escapeHtml($reasonLabel) ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                        <div class="kramkit-question-queue__actions">
+                            <button type="submit" class="action-primary" name="status" value="published">
+                                <?= $escaper->escapeHtml($item['is_private'] ? __('Answer Privately') :
+                                    ($item['status'] === 'published' ? __('Update Published Answer') : __('Publish'))) ?>
+                            </button>
+                            <button type="submit" class="action-secondary" name="status" value="declined">
+                                <?= $escaper->escapeHtml($item['status'] === 'declined'
+                                    ? __('Update Decline Reason') : __('Decline')) ?>
+                            </button>
+                            <?php if ($item['status'] !== 'pending'): ?>
+                                <button type="submit" class="action-secondary" name="status" value="pending">
+                                    <?= $escaper->escapeHtml($item['status'] === 'published'
+                                        ? __('Withdraw to Pending') : __('Return to Pending')) ?>
+                                </button>
+                            <?php endif; ?>
+                        </div>
+                        <?php endif; ?>
+                        <?php if ($block->allows('erase')): ?>
+                            <details>
+                                <summary><?= $escaper->escapeHtml(__('Privacy actions')) ?></summary>
+                                <p><?= $escaper->escapeHtml(__('Both actions remove all answers and withdraw copies.')) ?></p>
+                                <label><?= $escaper->escapeHtml(__('Replacement question')) ?>
+                                    <textarea name="replacement" class="admin__control-textarea"></textarea>
+                                </label>
+                                <button name="status" value="redact"><?= $escaper->escapeHtml(__('Redact')) ?></button>
+                                <button name="status" value="erase"><?= $escaper->escapeHtml(__('Erase Permanently')) ?></button>
+                            </details>
+                        <?php endif; ?>
+                    </form>
+                    <?php endif; ?>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+    <?php endif; ?>
+
+    <?php if ($result['last_page'] > 1): ?>
+        <nav class="kramkit-question-queue__pagination"
+             aria-label="<?= $escaper->escapeHtmlAttr(__('Question Pages')) ?>">
+            <?php if ($page > 1): ?>
+                <a href="<?= $escaper->escapeUrl($block->getUrl($indexRoute, [
+                    '_query' => array_replace($filters, ['page' => $page - 1]),
+                ])) ?>">
+                    <?= $escaper->escapeHtml(__('Previous Page')) ?>
+                </a>
+            <?php endif; ?>
+            <span><?= $escaper->escapeHtml(__('Page %1 of %2', $page, $result['last_page'])) ?></span>
+            <?php if ($page < $result['last_page']): ?>
+                <a href="<?= $escaper->escapeUrl($block->getUrl($indexRoute, [
+                    '_query' => array_replace($filters, ['page' => $page + 1]),
+                ])) ?>">
+                    <?= $escaper->escapeHtml(__('Next Page')) ?>
+                </a>
+            <?php endif; ?>
+        </nav>
+    <?php endif; ?>
+</div>

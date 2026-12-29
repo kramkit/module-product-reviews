@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<page layout="1column" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <head>
+        <css src="KramKit_ProductReviews::css/discussion.css"/>
+        <script src="KramKit_ProductReviews::js/discussion.js"/>
+    </head>
+    <body>
+        <referenceContainer name="content">
+            <block class="KramKit\ProductReviews\Block\Discussion" name="kramkit.reviews.search"
+                   template="KramKit_ProductReviews::discussion.phtml" cacheable="false">
+                <arguments>
+                    <argument name="standalone" xsi:type="boolean">true</argument>
+                </arguments>
+            </block>
+        </referenceContainer>
+    </body>
+</page>

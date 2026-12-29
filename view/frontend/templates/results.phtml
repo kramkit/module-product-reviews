@@ -1,0 +1,344 @@
+<?php
+use KramKit\ProductReviews\Block\Discussion;
+use KramKit\ProductReviews\Model\Filters;
+use Magento\Framework\Escaper;
+
+/** @var Discussion $block */
+/** @var Escaper $escaper */
+$filters = $block->filters();
+$topics = $block->topics();
+$results = $block->results();
+$receipt = $block->receipt($results);
+$answers = $results['answers'];
+$reviews = $results['reviews'];
+$reviewCount = array_sum($reviews['distribution']) + $reviews['unrated'];
+$showReviews = $block->reviewsEnabled() && ($reviewCount || $filters !== Filters::DEFAULTS);
+$productId = (int)$block->product()->getId();
+$post = $block->getUrl('kramkit_reviews/question/post', ['_scope_to_url' => true]);
+$panel = $showReviews ? $block->media($reviews['items']) : null;
+$variants = array_column($results['variants'], 'sku', 'product_id');
+$storeId = $block->storeId();
+$answerPages = $block->pages('questions_page', $answers['total']);
+$reviewPages = $block->pages('reviews_page', $reviews['total']);
+?>
+<div id="kr-results" tabindex="-1"
+     <?php if ($receipt !== ''): ?>data-receipt="<?= $escaper->escapeHtmlAttr($receipt) ?>"<?php endif; ?>
+     data-term="<?= $escaper->escapeHtmlAttr($filters['term']) ?>">
+    <?php foreach (['variant', 'stars', 'media', 'prompt', 'sort'] as $field): ?>
+        <?php if ($filters[$field] !== Filters::DEFAULTS[$field]): ?>
+            <input type="hidden" form="kr-search-form" name="<?= $escaper->escapeHtmlAttr($field) ?>"
+                   value="<?= $escaper->escapeHtmlAttr((string)$filters[$field]) ?>">
+        <?php endif; ?>
+    <?php endforeach; ?>
+    <?php if ($filters !== Filters::DEFAULTS): ?>
+        <div class="kr-applied">
+            <?php if ($filters['term'] !== ''): ?>
+                <span><?= $escaper->escapeHtml(__('Results for “%1”', $filters['term'])) ?></span>
+            <?php endif; ?>
+            <a href="<?= $escaper->escapeUrl($block->resultsUrl(Filters::DEFAULTS)) ?>">
+                <?= $escaper->escapeHtml(__('Clear filters')) ?>
+            </a>
+        </div>
+    <?php endif; ?>
+    <?php if ($variants): ?>
+        <nav class="kr-choices" aria-label="<?= $escaper->escapeHtmlAttr(__('Product variants')) ?>">
+            <?php foreach ([0 => __('All variants')] + $variants as $id => $sku): ?>
+                <a href="<?= $escaper->escapeUrl($block->resultsUrl(['variant' => $id,
+                    'questions_page' => 1, 'reviews_page' => 1])) ?>"
+                   aria-current="<?= $id === $filters['variant'] ? 'true' : 'false' ?>">
+                    <?= $escaper->escapeHtml($sku) ?>
+                </a>
+            <?php endforeach; ?>
+        </nav>
+    <?php endif; ?>
+    <?php if (count($results['variants']) >= 3): ?>
+        <?= /* @noEscape */ $block->comparisonPicker($results['variants']) ?>
+    <?php endif; ?>
+    <?php if ($topics): ?>
+        <?php
+        $topicsUrl = $block->getUrl('kramkit_reviews/question/topics', ['_query' => [
+            'product_id' => $productId, 'variant' => $filters['variant'], '___store' => $block->storeCode()
+        ]]);
+        ?>
+        <details class="kr-topics" data-topics-url="<?= $escaper->escapeUrl($topicsUrl) ?>"
+                 data-loading="<?= $escaper->escapeHtmlAttr(__('Counting matches…')) ?>"
+                 data-empty="<?= $escaper->escapeHtmlAttr(__('No topics have matches for this product yet.')) ?>"
+                 data-failed="<?= $escaper->escapeHtmlAttr(__('Counts are unavailable. Choose a topic to search.')) ?>"
+                 data-counts="<?= $escaper->escapeHtmlAttr($block->reviewsEnabled()
+                     ? __('Reviews (%1) · Store answers (%2)') : __('Store answers (%2)')) ?>">
+            <summary><?= $escaper->escapeHtml(__('Browse topics')) ?></summary>
+            <div class="kr-topic-status" role="status"></div>
+            <nav aria-label="<?= $escaper->escapeHtmlAttr(__('Product discussion topics')) ?>">
+                <?php foreach ($topics as $topic): ?>
+                    <?php $link = array_replace(Filters::DEFAULTS, [
+                        'variant' => $filters['variant'], 'term' => $topic['term']
+                    ]); ?>
+                    <a href="<?= $escaper->escapeUrl($block->resultsUrl($link)) ?>"
+                       data-topic="<?= $escaper->escapeHtmlAttr($topic['term']) ?>"
+                       aria-current="<?= $topic['term'] === $filters['term'] ? 'true' : 'false' ?>">
+                        <strong><?= $escaper->escapeHtml($topic['label']) ?></strong>
+                        <small></small>
+                    </a>
+                <?php endforeach; ?>
+            </nav>
+            <?php if (array_intersect_key(array_diff_assoc($filters, Filters::DEFAULTS),
+                array_flip(['stars', 'media', 'prompt', 'sort']))): ?>
+                <small><?= $escaper->escapeHtml(__('Choosing a topic keeps the variant and resets review filters.')) ?></small>
+            <?php endif; ?>
+        </details>
+    <?php endif; ?>
+    <div class="kr-sources">
+        <section aria-labelledby="kr-answers-title">
+            <?php if ($results['knowledge']): ?>
+                <h3><?= $escaper->escapeHtml(__('Product guide')) ?></h3>
+                <?php foreach ($results['knowledge'] as $entry): ?>
+                    <details class="kr-answer" id="kr-guide-<?= (int)$entry['entry_id'] ?>">
+                        <summary data-kr-match><?= $escaper->escapeHtml($entry['question']) ?></summary>
+                        <p data-kr-match><?= $escaper->escapeHtml($entry['answer']) ?></p>
+                    </details>
+                <?php endforeach; ?>
+            <?php endif; ?>
+            <h3 id="kr-answers-title"><?= $escaper->escapeHtml(__('Store answers (%1)', $answers['total'])) ?></h3>
+            <?php if (!$answers['items']): ?>
+                <p><?= $escaper->escapeHtml($filters['term'] === '' && $answers['total'] === 0
+                        ? __('No questions have been answered yet.')
+                        : __('No matching answers on this page.')) ?></p>
+            <?php endif; ?>
+            <?php foreach ($answers['items'] as $index => $answer): ?>
+                <details id="kr-answer-<?= (int)$answer['question_id'] ?>" class="kr-answer"<?= $index === 0 || $filters['term'] !== '' ? ' open' : '' ?>>
+                    <summary data-kr-match><?= $escaper->escapeHtml($answer['question']) ?></summary>
+                    <?php if ($variants): ?>
+                        <small><?= $escaper->escapeHtml($variants[$answer['product_id']]) ?></small>
+                    <?php endif; ?>
+                    <p data-kr-match><?= $escaper->escapeHtml($answer['answer']) ?></p>
+                    <?php if ($answer['source_id']): ?>
+                        <small><?= $escaper->escapeHtml(__('From store answer #%1, revision %2',
+                            $answer['source_id'], $answer['source_revision'])) ?></small>
+                    <?php endif; ?>
+                    <small>
+                        <?= $escaper->escapeHtml(__('Answered by the store on %1', $block->formatDate(
+                            $answer['updated_at'],
+                            IntlDateFormatter::MEDIUM
+                        ))) ?>
+                    </small>
+                    <?php foreach ($answer['community'] as $buyer): ?>
+                        <aside class="kr-note">
+                            <strong><?= $escaper->escapeHtml(__('Verified buyer')) ?></strong>
+                            <p><?= $escaper->escapeHtml($buyer['answer']) ?></p>
+                            <small><?= $escaper->escapeHtml($buyer['disclosure']) ?></small>
+                            <?php if ($block->signedIn()): ?>
+                                <form action="<?= $escaper->escapeUrl($post) ?>" method="post">
+                                    <?= $block->getBlockHtml('formkey') ?>
+                                    <input type="hidden" name="product_id" value="<?= (int)$productId ?>">
+                                    <input type="hidden" name="contribution_id" value="<?= (int)$buyer['contribution_id'] ?>">
+                                    <button name="action" value="escalate"><?= $escaper->escapeHtml(__('Report answer')) ?></button>
+                                </form>
+                            <?php endif; ?>
+                        </aside>
+                    <?php endforeach; ?>
+                    <?php if ($block->signedIn()): ?>
+                        <details class="kr-contribute">
+                            <summary><?= $escaper->escapeHtml(__('Share your experience as a buyer')) ?></summary>
+                            <form action="<?= $escaper->escapeUrl($post) ?>" method="post">
+                                <?= $block->getBlockHtml('formkey') ?>
+                                <input type="hidden" name="product_id" value="<?= (int)$productId ?>">
+                                <input type="hidden" name="question_id" value="<?= (int)$answer['question_id'] ?>">
+                                <label><?= $escaper->escapeHtml(__('Your public answer')) ?>
+                                    <textarea name="text" rows="3" maxlength="2000" required></textarea>
+                                </label>
+                                <label><?= $escaper->escapeHtml(__('Disclose incentives or relationships, or write “None”')) ?>
+                                    <input name="disclosure" type="text" maxlength="240" required>
+                                </label>
+                                <button name="action" value="contribute"><?= $escaper->escapeHtml(__('Submit for review')) ?></button>
+                            </form>
+                        </details>
+                    <?php endif; ?>
+                </details>
+            <?php endforeach; ?>
+            <?php if ($answerPages): ?>
+                <nav aria-label="<?= $escaper->escapeHtmlAttr(__('Store answer pages')) ?>">
+                    <?php if ($answerPages['previous']): ?>
+                        <a href="<?= $escaper->escapeUrl($answerPages['previous']) ?>">
+                            <?= $escaper->escapeHtml(__('Previous')) ?>
+                        </a>
+                    <?php endif; ?>
+                    <span><?= $escaper->escapeHtml($answerPages['label']) ?></span>
+                    <?php if ($answerPages['next']): ?>
+                        <a href="<?= $escaper->escapeUrl($answerPages['next']) ?>">
+                            <?= $escaper->escapeHtml(__('Next')) ?>
+                        </a>
+                    <?php endif; ?>
+                </nav>
+            <?php endif; ?>
+        </section>
+        <?php if ($showReviews): ?>
+            <section aria-labelledby="kr-reviews-title">
+                <h3 id="kr-reviews-title">
+                    <?= $escaper->escapeHtml(__('Customer reviews (%1)', $reviews['total'])) ?>
+                </h3>
+                <?php if ($summary = $results['highlights']): ?>
+                    <aside class="kr-note">
+                        <strong><?= $escaper->escapeHtml(__('Based on %1 ratings', $summary['sample'])) ?></strong>
+                        <?php foreach ($summary['sources'] as $band => $stars): ?>
+                            <a href="<?= $escaper->escapeUrl($block->resultsUrl(['stars' => $stars])) ?>">
+                                <?= $escaper->escapeHtml(__('%1 %2 ratings · Read %3-star reviews', $summary[$band],
+                                    $band === 'critical' ? __('one to three star') : __('four to five star'), $stars)) ?>
+                            </a>
+                        <?php endforeach; ?>
+                        <small><?= $escaper->escapeHtml($summary['confidence'] === 'limited'
+                            ? __('Limited sample. Experiences may vary.') : __('Describes this sample only.')) ?></small>
+                    </aside>
+                <?php endif; ?>
+                <?php if (array_sum($reviews['distribution'])): ?>
+                    <div class="kr-ratings">
+                        <?php foreach ($reviews['distribution'] as $stars => $count): ?>
+                            <?php
+                            $active = $filters['stars'] === $stars;
+                            $label = $stars === 1 ? __('1 star') : __('%1 stars', $stars);
+                            $url = $block->resultsUrl(['stars' => $active ? 0 : $stars, 'reviews_page' => 1]);
+                            ?>
+                            <?php if ($count || $active): ?>
+                                <a href="<?= $escaper->escapeUrl($url) ?>" class="kr-rating"
+                                   aria-current="<?= $active ? 'true' : 'false' ?>"
+                                   aria-label="<?= $escaper->escapeHtmlAttr($active
+                                        ? __('Show all ratings')
+                                        : __('Filter reviews by %1 (%2)', $label, $count)) ?>">
+                                    <span><?= $escaper->escapeHtml($label) ?></span>
+                                    <meter aria-hidden="true" min="0" max="<?= (int)$reviewCount ?>"
+                                           value="<?= (int)$count ?>"></meter>
+                                    <span><?= (int)$count ?></span>
+                                </a>
+                            <?php else: ?>
+                                <span class="kr-rating">
+                                    <span><?= $escaper->escapeHtml($label) ?></span>
+                                    <meter aria-hidden="true" min="0" max="<?= (int)$reviewCount ?>" value="0"></meter>
+                                    <span>0</span>
+                                </span>
+                            <?php endif; ?>
+                        <?php endforeach; ?>
+                        <?php if ($reviews['unrated']): ?>
+                            <small><?= $escaper->escapeHtml(__('Without a rating (%1)', $reviews['unrated'])) ?></small>
+                        <?php endif; ?>
+                        <?php if ($filters['stars']): ?>
+                            <?php $allStars = $block->resultsUrl(['stars' => 0, 'reviews_page' => 1]); ?>
+                            <a href="<?= $escaper->escapeUrl($allStars) ?>">
+                                <?= $escaper->escapeHtml(__('Show all ratings')) ?>
+                            </a>
+                        <?php endif; ?>
+                    </div>
+                <?php endif; ?>
+                <?php
+                $choices = [
+                    'sort' => ['newest' => __('Newest'), 'helpful' => __('Most helpful'), 'featured' => __('Featured first')],
+                    'media' => ['1' => __('With media'), 'photo' => __('Photos'), 'video' => __('Video')],
+                    'prompt' => ['fit' => __('Fit'), 'size' => __('Size'), 'durability' => __('Durability'),
+                        'compatibility' => __('Compatibility'), 'ownership' => __('Ownership')]
+                ];
+                ?>
+                <nav class="kr-choices" aria-label="<?= $escaper->escapeHtmlAttr(__('Review filters and sort order')) ?>">
+                    <?php foreach ($choices as $field => $entries): ?>
+                        <?php foreach ($entries as $value => $label): ?>
+                            <?php
+                            $active = $filters[$field] === (string)$value;
+                            $count = $reviews['facets'][$field][$value] ?? 0;
+                            $choice = $active ? Filters::DEFAULTS[$field] : $value;
+                            ?>
+                            <?php if ($count || $active || $field === 'sort'): ?>
+                                <a aria-current="<?= $active ? 'true' : 'false' ?>"
+                                   href="<?= $escaper->escapeUrl($block->resultsUrl([$field => $choice, 'reviews_page' => 1])) ?>">
+                                    <?= $escaper->escapeHtml($field === 'sort' ? $label : __('%1 (%2)', $label, $count)) ?>
+                                </a>
+                            <?php endif; ?>
+                        <?php endforeach; ?>
+                    <?php endforeach; ?>
+                </nav>
+                <?php if (!$reviews['items']): ?>
+                    <p><?= $escaper->escapeHtml(__('No matching reviews on this page.')) ?></p>
+                <?php endif; ?>
+                <?php foreach ($reviews['items'] as $review): ?>
+                    <article class="kr-review" id="kr-review-<?= (int)$review['review_id'] ?>">
+                        <div class="kr-meta">
+                            <?php foreach ([
+                                'featured' => __('Featured by the store'), 'verified' => __('Verified purchase'),
+                                'imported' => __('Imported · purchase unverified'),
+                                'variant' => $review['variant'], 'disclosure' => $review['disclosure']
+                            ] as $field => $badge): ?>
+                                <?php if ($review[$field]): ?><small><?= $escaper->escapeHtml($badge) ?></small><?php endif; ?>
+                            <?php endforeach; ?>
+                            <?php if ($variants): ?><small><?= $escaper->escapeHtml($variants[$review['product_id']]) ?></small><?php endif; ?>
+                        </div>
+                        <?php if ($review['stars']): ?>
+                            <?php $ratingLabel = __('%1 out of 5 stars', $review['stars']); ?>
+                            <span class="kr-stars" role="img"
+                                  aria-label="<?= $escaper->escapeHtmlAttr($ratingLabel) ?>">
+                                <?= $escaper->escapeHtml(str_repeat('★', $review['stars'])
+                                    . str_repeat('☆', 5 - $review['stars'])) ?>
+                            </span>
+                        <?php endif; ?>
+                        <strong data-kr-match><?= $escaper->escapeHtml($review['title']) ?></strong>
+                        <p data-kr-match><?= $escaper->escapeHtml($review['detail']) ?></p>
+                        <small>
+                            <?= $escaper->escapeHtml(__('%1 on %2', $review['nickname'], $block->formatDate(
+                                $review['created_at'],
+                                IntlDateFormatter::MEDIUM
+                            ))) ?>
+                        </small>
+                        <?= /* @noEscape */ $panel->renderReview((int)$review['review_id'], (int)$review['product_id'], $storeId) ?>
+                        <?php if ($review['reply']): ?>
+                            <aside class="kr-note">
+                                <strong><?= $escaper->escapeHtml(__('Store reply')) ?></strong>
+                                <p><?= $escaper->escapeHtml($review['reply']) ?></p>
+                            </aside>
+                        <?php endif; ?>
+                        <?php if ($review['votes']): ?>
+                            <p><?= $escaper->escapeHtml(__('%1 of %2 found this helpful', $review['helpful'], $review['votes'])) ?></p>
+                        <?php endif; ?>
+                        <?php if ($block->signedIn()): ?>
+                            <form class="kr-vote" method="post" action="<?= $escaper->escapeUrl($post) ?>">
+                                <?= $block->getBlockHtml('formkey') ?>
+                                <input type="hidden" name="product_id" value="<?= (int)$productId ?>">
+                                <input type="hidden" name="review_id" value="<?= (int)$review['review_id'] ?>">
+                                <button name="action" value="helpful"><?= $escaper->escapeHtml(__('Helpful')) ?></button>
+                                <button name="action" value="unhelpful"><?= $escaper->escapeHtml(__('Not helpful')) ?></button>
+                                <details>
+                                    <summary><?= $escaper->escapeHtml(__('Report review or media')) ?></summary>
+                                    <select name="category" aria-label="<?= $escaper->escapeHtmlAttr(__('Report reason')) ?>">
+                                        <?php foreach (['spam' => __('Spam'), 'privacy' => __('Private information'),
+                                            'abuse' => __('Abuse'), 'unrelated' => __('Unrelated')] as $key => $label): ?>
+                                            <option value="<?= $escaper->escapeHtmlAttr($key) ?>"><?= $escaper->escapeHtml($label) ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                    <button name="action" value="report"><?= $escaper->escapeHtml(__('Send report')) ?></button>
+                                </details>
+                            </form>
+                        <?php endif; ?>
+                    </article>
+                <?php endforeach; ?>
+                <?php if ($block->signedIn() && ($url = $panel->contributionUrl($productId, $storeId))): ?>
+                    <a class="kr-add-media" href="<?= $escaper->escapeUrl($url) ?>">
+                        <?= $escaper->escapeHtml(__('Add photos, video or product details to your reviews')) ?>
+                    </a>
+                <?php elseif (!$block->signedIn()): ?>
+                    <a href="<?= $escaper->escapeUrl($block->loginUrl()) ?>">
+                        <?= $escaper->escapeHtml(__('Sign in to vote, contribute or report abuse')) ?>
+                    </a>
+                <?php endif; ?>
+                <?php if ($reviewPages): ?>
+                    <nav aria-label="<?= $escaper->escapeHtmlAttr(__('Customer review pages')) ?>">
+                        <?php if ($reviewPages['previous']): ?>
+                            <a href="<?= $escaper->escapeUrl($reviewPages['previous']) ?>">
+                                <?= $escaper->escapeHtml(__('Previous')) ?>
+                            </a>
+                        <?php endif; ?>
+                        <span><?= $escaper->escapeHtml($reviewPages['label']) ?></span>
+                        <?php if ($reviewPages['next']): ?>
+                            <a href="<?= $escaper->escapeUrl($reviewPages['next']) ?>">
+                                <?= $escaper->escapeHtml(__('Next')) ?>
+                            </a>
+                        <?php endif; ?>
+                    </nav>
+                <?php endif; ?>
+            </section>
+        <?php endif; ?>
+    </div>
+</div>

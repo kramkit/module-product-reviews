@@ -1,0 +1,167 @@
+<?php
+/** @var \KramKit\ProductReviews\Block\Media\Manage $block */
+/** @var \Magento\Framework\Escaper $escaper */
+
+$reviews = $block->reviews();
+$reviewId = $block->reviewId(array_slice($reviews, 0, $block::PAGE_SIZE));
+$data = $reviewId ? $block->contributions($reviewId) : ['media' => [], 'prompts' => []];
+$draft = $reviewId ? $block->draft($reviewId) : [];
+$action = $block->getUrl('kramkit_reviews/media/save', ['_scope_to_url' => true]);
+$index = 'kramkit_reviews/media/index';
+$product = $block->getData('product');
+$parameters = ['product_id' => (int)$product->getId()];
+$formKey = $block->formKey();
+$canSubmit = $block->canSubmit();
+?>
+<p><a href="<?= $escaper->escapeUrl($product->getProductUrl()) ?>"><?= $escaper->escapeHtml(__('Back to product')) ?></a></p>
+<?php if (!$reviewId): ?>
+    <p><?= $escaper->escapeHtml(__('Write a customer review while signed in to contribute photos, video or product experience.')) ?></p>
+<?php else: ?>
+    <nav aria-label="<?= $escaper->escapeHtmlAttr(__('Your reviews')) ?>">
+        <ul>
+            <?php foreach (array_slice($reviews, 0, $block::PAGE_SIZE) as $review): ?>
+                <li>
+                    <a href="<?= $escaper->escapeUrl($block->getUrl($index, $parameters + ['_scope_to_url' => true, 
+                        'review_id' => $review['review_id'], 'page' => $block->page()
+                    ])) ?>" <?= (int)$review['review_id'] === $reviewId ? 'aria-current="page"' : '' ?>>
+                        <?= $escaper->escapeHtml($review['title']) ?>
+                    </a>
+                    <span><?= $escaper->escapeHtml($block->nativeStatus((int)$review['status_id'])) ?></span>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+        <?php if ($block->page() > 1): ?>
+            <a href="<?= $escaper->escapeUrl($block->getUrl($index, $parameters + ['_scope_to_url' => true, 'page' => $block->page() - 1])) ?>">
+                <?= $escaper->escapeHtml(__('Previous reviews')) ?>
+            </a>
+        <?php endif; ?>
+        <?php if (count($reviews) > $block::PAGE_SIZE): ?>
+            <a href="<?= $escaper->escapeUrl($block->getUrl($index, $parameters + ['_scope_to_url' => true, 'page' => $block->page() + 1])) ?>">
+                <?= $escaper->escapeHtml(__('More reviews')) ?>
+            </a>
+        <?php endif; ?>
+    </nav>
+    <section aria-labelledby="kr-contribution-media">
+        <h2 id="kr-contribution-media"><?= $escaper->escapeHtml(__('Your photos and videos')) ?></h2>
+        <?php foreach ($data['media'] as $item): ?>
+            <p><?= $escaper->escapeHtml($item['caption'] ?: ($item['kind'] === 'photo' ? __('Photo') : __('Video'))) ?>
+                <strong><?= $escaper->escapeHtml($block->status($item['status'])) ?></strong></p>
+            <?php if (in_array($item['status'], ['pending', 'published'], true)): ?>
+                <form method="post" action="<?= $escaper->escapeUrl($action) ?>">
+                    <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($formKey) ?>">
+                    <input type="hidden" name="product_id" value="<?= (int)$product->getId() ?>">
+                    <input type="hidden" name="review_id" value="<?= (int)$reviewId ?>">
+                    <input type="hidden" name="operation" value="withdraw">
+                    <input type="hidden" name="type" value="media">
+                    <input type="hidden" name="id" value="<?= (int)$item['media_id'] ?>">
+                    <input type="hidden" name="revision" value="<?= (int)$item['revision'] ?>">
+                    <button type="submit" aria-label="<?= $escaper->escapeHtmlAttr(__('Withdraw %1', $item['caption'])) ?>">
+                        <?= $escaper->escapeHtml(__('Withdraw upload')) ?>
+                    </button>
+                </form>
+            <?php endif; ?>
+        <?php endforeach; ?>
+        <?php if ($canSubmit): ?>
+            <form method="post" enctype="multipart/form-data" action="<?= $escaper->escapeUrl($action) ?>">
+                <fieldset class="fieldset">
+                    <legend><?= $escaper->escapeHtml(__('Add a photo or video')) ?></legend>
+                    <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($formKey) ?>">
+                    <input type="hidden" name="product_id" value="<?= (int)$product->getId() ?>">
+                    <input type="hidden" name="review_id" value="<?= (int)$reviewId ?>">
+                    <input type="hidden" name="operation" value="upload">
+                    <div class="field required">
+                        <label class="label" for="kr-media-file"><?= $escaper->escapeHtml(__('File')) ?></label>
+                        <div class="control"><input type="file" name="file" id="kr-media-file" required
+                            accept="image/jpeg,image/png,video/mp4,video/quicktime" aria-describedby="kr-media-limits"></div>
+                        <p id="kr-media-limits"><?= $escaper->escapeHtml(__(
+                            'JPEG or PNG up to 12 megapixels. MP4 or MOV up to 20 seconds and 1080p. Files must be 16 MB or smaller.'
+                        )) ?></p>
+                    </div>
+                    <div class="field required">
+                        <label class="label" for="kr-media-caption"><?= $escaper->escapeHtml(__('Describe your photo or video')) ?></label>
+                        <div class="control"><textarea name="caption" id="kr-media-caption" required maxlength="300"
+                            rows="2"><?= $escaper->escapeHtml($draft['caption'] ?? '') ?></textarea></div>
+                    </div>
+                    <div class="field">
+                        <label class="label" for="kr-media-captions"><?= $escaper->escapeHtml(__('Timed captions (required for video)')) ?></label>
+                        <p id="kr-media-caption-format"><?= $escaper->escapeHtml(__(
+                            'Enter times on one line and what is seen or heard below. Separate cues with a blank line.'
+                        )) ?></p>
+                        <pre aria-label="<?= $escaper->escapeHtmlAttr(__('Example caption')) ?>"><?= $escaper->escapeHtml(
+                            "00:00.000 --> 00:03.000\n" . __('The reviewer places the insert into the case.')
+                        ) ?></pre>
+                        <textarea name="captions" id="kr-media-captions" maxlength="2400" rows="5"
+                                  aria-describedby="kr-media-caption-format"><?= $escaper->escapeHtml($draft['captions'] ?? '') ?></textarea>
+                    </div>
+                    <div class="field choice required">
+                        <input type="checkbox" name="rights" id="kr-media-rights" value="1" required>
+                        <label for="kr-media-rights"><?= $escaper->escapeHtml(__(
+                            'I have permission to share this file and grant the store permission to display it with my review until I withdraw it.'
+                        )) ?></label>
+                    </div>
+                    <button type="submit" class="action primary"><?= $escaper->escapeHtml(__('Submit upload for moderation')) ?></button>
+                </fieldset>
+            </form>
+        <?php endif; ?>
+    </section>
+    <section aria-labelledby="kr-contribution-prompts">
+        <h2 id="kr-contribution-prompts"><?= $escaper->escapeHtml(__('Product experience')) ?></h2>
+        <?php foreach ($block->questions($data['prompts']) as $key): ?>
+            <?php
+            $item = $data['prompts'][$key] ?? null;
+            $units = $block->prompts()->units($key);
+            ?>
+            <?php if ($canSubmit && $block->applicable($key)): ?>
+                <form method="post" action="<?= $escaper->escapeUrl($action) ?>">
+                    <fieldset class="fieldset">
+                        <legend><?= $escaper->escapeHtml($block->prompts()->label($key)) ?></legend>
+                        <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($formKey) ?>">
+                        <input type="hidden" name="product_id" value="<?= (int)$product->getId() ?>">
+                        <input type="hidden" name="review_id" value="<?= (int)$reviewId ?>">
+                        <input type="hidden" name="operation" value="respond">
+                        <input type="hidden" name="prompt" value="<?= $escaper->escapeHtmlAttr($key) ?>">
+                        <input type="hidden" name="revision" value="<?= (int)($item['revision'] ?? 0) ?>">
+                        <div class="field">
+                            <label class="label" for="kr-response-<?= $escaper->escapeHtmlAttr($key) ?>">
+                                <?= $escaper->escapeHtml($block->prompts()->question($key)) ?>
+                            </label>
+                            <textarea name="response" id="kr-response-<?= $escaper->escapeHtmlAttr($key) ?>"
+                                      required maxlength="300" rows="2"><?= $escaper->escapeHtml($item['response'] ?? '') ?></textarea>
+                        </div>
+                        <?php if ($units): ?>
+                            <div class="field">
+                                <label for="kr-unit-<?= $escaper->escapeHtmlAttr($key) ?>"><?= $escaper->escapeHtml(__('Unit')) ?></label>
+                                <select name="unit" id="kr-unit-<?= $escaper->escapeHtmlAttr($key) ?>" <?= $key === 'ownership' ? 'required' : '' ?>>
+                                    <option value=""><?= $escaper->escapeHtml($key === 'ownership' ? __('Select a unit') : __('No unit')) ?></option>
+                                    <?php foreach ($units as $unit => $label): ?>
+                                        <option value="<?= $escaper->escapeHtmlAttr($unit) ?>" <?= ($item['unit'] ?? '') === $unit ? 'selected' : '' ?>>
+                                            <?= $escaper->escapeHtml($label) ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                        <?php endif; ?>
+                        <button type="submit"><?= $escaper->escapeHtml(__('Save response')) ?></button>
+                        <?php if ($item): ?>
+                            <strong><?= $escaper->escapeHtml($block->status($item['status'])) ?></strong>
+                        <?php endif; ?>
+                    </fieldset>
+                </form>
+            <?php endif; ?>
+            <?php if ($item && in_array($item['status'], ['pending', 'published'], true)): ?>
+                <form method="post" action="<?= $escaper->escapeUrl($action) ?>">
+                    <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($formKey) ?>">
+                    <input type="hidden" name="product_id" value="<?= (int)$product->getId() ?>">
+                    <input type="hidden" name="review_id" value="<?= (int)$reviewId ?>">
+                    <input type="hidden" name="operation" value="withdraw">
+                    <input type="hidden" name="type" value="prompt">
+                    <input type="hidden" name="id" value="<?= (int)$item['prompt_id'] ?>">
+                    <input type="hidden" name="revision" value="<?= (int)$item['revision'] ?>">
+                    <button type="submit" aria-label="<?= $escaper->escapeHtmlAttr(__('Withdraw %1 response', $block->prompts()->label($key))) ?>">
+                        <?= $escaper->escapeHtml(__('Withdraw response')) ?>
+                    </button>
+                </form>
+            <?php endif; ?>
+        <?php endforeach; ?>
+    </section>
+<?php endif; ?>

@@ -1,0 +1,171 @@
+<?php
+declare(strict_types=1);
+
+use KramKit\ProductReviews\Block\Adminhtml\Recommendations;
+use KramKit\ProductReviews\Model\Recommendations\Sources;
+use KramKit\ProductReviews\Model\Topics\Configuration;
+use Magento\Framework\Escaper;
+use Magento\Framework\Exception\LocalizedException;
+
+/** @var Recommendations $block */
+/** @var Escaper $escaper */
+
+$storeOptions = $block->getStoreOptions();
+$storeId = $block->getSelectedStoreId();
+$sku = $block->getSelectedSku();
+$preview = null;
+$error = null;
+if ($storeId && $sku !== '') {
+    try {
+        $preview = $block->getPreview($storeId, $sku);
+    } catch (LocalizedException $exception) {
+        $error = $exception->getMessage();
+    }
+}
+?>
+<div class="kk-topic-recommendations">
+    <?php if (!$storeOptions): ?>
+        <p><?= $escaper->escapeHtml(__('No active store views are available for your role.')) ?></p>
+    <?php else: ?>
+        <form method="get" action="<?= $escaper->escapeUrl($block->getUrl('kramkit_reviews/recommendations/index')) ?>"
+              class="kk-topic-recommendations-filters">
+            <div>
+                <label class="admin__field-label" for="kk-topic-store"><?= $escaper->escapeHtml(__('Store View')) ?></label>
+                <select id="kk-topic-store" class="admin__control-select" name="store_id" required>
+                    <option value=""><?= $escaper->escapeHtml(__('Select a store view')) ?></option>
+                    <?php foreach ($storeOptions as $id => $name): ?>
+                        <option value="<?= (int)$id ?>"<?= (int)$id === $storeId ? ' selected' : '' ?>>
+                            <?= $escaper->escapeHtml($name) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            <div>
+                <label class="admin__field-label" for="kk-topic-sku"><?= $escaper->escapeHtml(__('Product SKU')) ?></label>
+                <input id="kk-topic-sku" name="sku" class="admin__control-text" type="text" maxlength="64"
+                       value="<?= $escaper->escapeHtmlAttr($sku) ?>" required>
+            </div>
+            <button class="action-default" type="submit"><?= $escaper->escapeHtml(__('Find Topics')) ?></button>
+        </form>
+    <?php endif; ?>
+
+    <?php if ($error !== null): ?>
+        <div class="message message-error error" role="alert"><?= $escaper->escapeHtml($error) ?></div>
+    <?php elseif ($preview !== null): ?>
+        <section aria-labelledby="kk-topic-configured">
+            <h2 id="kk-topic-configured"><?= $escaper->escapeHtml(__('Product Discussion Topics')) ?></h2>
+            <p><?= $escaper->escapeHtml(__(
+                '%1 of %2 topics configured for this store view.',
+                count($preview['configured']),
+                Configuration::MAX_TOPICS
+            )) ?></p>
+            <?php if ($preview['configured']): ?>
+                <ul class="kk-topic-recommendations-existing">
+                    <?php foreach ($preview['configured'] as $topic): ?>
+                        <li><?= $escaper->escapeHtml($topic['label']) ?>
+                            <?php if ($topic['term'] !== $topic['label']): ?>
+                                <span>(<?= $escaper->escapeHtml($topic['term']) ?>)</span>
+                            <?php endif; ?>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            <?php endif; ?>
+            <?php if ($preview['locked']): ?>
+                <p><?= $escaper->escapeHtml(__('Deployment configuration controls this setting.')) ?></p>
+            <?php elseif (!$preview['available']): ?>
+                <p><?= $escaper->escapeHtml(__('Free a slot in Product Discussion Topics to approve another topic.')) ?></p>
+            <?php elseif ($preview['inherited'] && $preview['topics']): ?>
+                <p><?= $escaper->escapeHtml(__(
+                    'Approval creates a store-view override that includes the current inherited topics.'
+                )) ?></p>
+            <?php endif; ?>
+        </section>
+        <section aria-labelledby="kk-topic-candidates">
+            <h2 id="kk-topic-candidates"><?= $escaper->escapeHtml(__('Suggested Topics')) ?></h2>
+            <p><?= $escaper->escapeHtml(__(
+                'Sampled %1 approved reviews and %2 published public answers from the past %3 days for this SKU and store view.',
+                $preview['sample']['reviews'],
+                $preview['sample']['answers'],
+                Sources::DAYS
+            )) ?></p>
+            <?php if (!$preview['topics']): ?>
+                <p><?= $escaper->escapeHtml(__('No new phrases appeared in at least two eligible sources.')) ?></p>
+            <?php else: ?>
+                <?php $canApprove = $preview['available'] > 0 && !$preview['locked']; ?>
+                <p><?= $escaper->escapeHtml(__(
+                    'Counts show sampled sources, including the spelling variants shown below. The storefront searches the saved phrase.'
+                )) ?></p>
+                <?php if ($canApprove): ?>
+                    <p><?= $escaper->escapeHtml(__(
+                        'Review each phrase and select up to %1. Approved topics apply to this entire store view.',
+                        $preview['available']
+                    )) ?></p>
+                <?php endif; ?>
+                <form method="post" action="<?= $escaper->escapeUrl($block->getUrl('kramkit_reviews/recommendations/save')) ?>">
+                    <?= $block->getBlockHtml('formkey') ?>
+                    <input type="hidden" name="store_id" value="<?= (int)$storeId ?>">
+                    <input type="hidden" name="sku" value="<?= $escaper->escapeHtmlAttr($sku) ?>">
+                    <input type="hidden" name="revision" value="<?= $escaper->escapeHtmlAttr($preview['revision']) ?>">
+                    <div class="admin__data-grid-wrap">
+                        <table class="data-grid">
+                            <thead>
+                                <tr>
+                                    <th scope="col" class="data-grid-th"><?= $escaper->escapeHtml(__('Topic')) ?></th>
+                                    <th scope="col" class="data-grid-th"><?= $escaper->escapeHtml(__('Search Phrase')) ?></th>
+                                    <th scope="col" class="data-grid-th"><?= $escaper->escapeHtml(__('Reviews')) ?></th>
+                                    <th scope="col" class="data-grid-th"><?= $escaper->escapeHtml(__('Answers')) ?></th>
+                                    <th scope="col" class="data-grid-th"><?= $escaper->escapeHtml(__('Source Excerpts')) ?></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php foreach ($preview['topics'] as $index => $topic): ?>
+                                    <tr class="data-row">
+                                        <td>
+                                            <?php if ($canApprove): ?>
+                                                <input type="checkbox" class="admin__control-checkbox"
+                                                       id="kk-topic-select-<?= (int)$index ?>" name="topics[]"
+                                                       value="<?= $escaper->escapeHtmlAttr($topic['id']) ?>">
+                                                <label for="kk-topic-select-<?= (int)$index ?>">
+                                                    <?= $escaper->escapeHtml($topic['label']) ?>
+                                                </label>
+                                            <?php else: ?>
+                                                <?= $escaper->escapeHtml($topic['label']) ?>
+                                            <?php endif; ?>
+                                        </td>
+                                        <td>
+                                            <?= $escaper->escapeHtml($topic['term']) ?>
+                                            <?php if ($topic['variants']): ?>
+                                                <div class="kk-topic-recommendations-variants">
+                                                    <?= $escaper->escapeHtml(__('Also seen: %1', implode(', ', $topic['variants']))) ?>
+                                                </div>
+                                            <?php endif; ?>
+                                        </td>
+                                        <td><?= (int)$topic['reviews'] ?></td>
+                                        <td><?= (int)$topic['answers'] ?></td>
+                                        <td>
+                                            <?php foreach ($topic['excerpts'] as $excerpt): ?>
+                                                <p class="kk-topic-recommendations-excerpt">
+                                                    <strong><?= $escaper->escapeHtml(
+                                                        $excerpt['kind'] === 'review' ? __('Review') : __('Store answer')
+                                                    ) ?></strong>
+                                                    <q><?= $escaper->escapeHtml($excerpt['text']) ?></q>
+                                                </p>
+                                            <?php endforeach; ?>
+                                        </td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                    <?php if ($canApprove): ?>
+                        <div class="kk-topic-recommendations-approval">
+                            <button class="action-primary" type="submit">
+                                <?= $escaper->escapeHtml(__('Approve Selected Topics')) ?>
+                            </button>
+                        </div>
+                    <?php endif; ?>
+                </form>
+            <?php endif; ?>
+        </section>
+    <?php endif; ?>
+</div>

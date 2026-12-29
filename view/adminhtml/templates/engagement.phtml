@@ -1,0 +1,87 @@
+<?php
+/** @var \KramKit\ProductReviews\Block\Adminhtml\Engagement $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$data = $block->rows();
+$labels = ['reports' => __('Reports and Appeals'), 'community' => __('Buyer Answers'), 'reviews' => __('Store Replies')];
+?>
+<div class="kramkit-question-queue">
+    <form method="get" action="<?= $escaper->escapeUrl($block->getUrl('*/*/index')) ?>">
+        <label><?= $escaper->escapeHtml(__('Review ID')) ?>
+            <input type="number" name="review_id" min="1" class="admin__control-text">
+        </label>
+        <button><?= $escaper->escapeHtml(__('Find Review')) ?></button>
+        <a href="<?= $escaper->escapeUrl($block->getUrl('*/*/index')) ?>"><?= $escaper->escapeHtml(__('Show All')) ?></a>
+    </form>
+    <?php foreach ($labels as $key => $label): ?>
+        <h2><?= $escaper->escapeHtml($label) ?></h2>
+        <?php if (!$data[$key]): ?>
+            <p><?= $escaper->escapeHtml(__('No entries on this page.')) ?></p>
+        <?php endif; ?>
+        <?php foreach ($data[$key] as $row): ?>
+            <?php
+            $type = ['reviews' => 'staff', 'reports' => 'report', 'community' => 'community'][$key];
+            $id = $row['report_id'] ?? $row['contribution_id'] ?? $row['review_id'];
+            $store = $row['store_id'];
+            ?>
+            <article class="kramkit-question-queue__row">
+                <div>
+                    <h3><?= $escaper->escapeHtml(__('Store #%1 · Record #%2', $store, $id)) ?></h3>
+                    <?php if ($type === 'staff'): ?>
+                        <?php $proof = $data['proof'][$store][$id]; ?>
+                        <strong><?= $escaper->escapeHtml($row['title']) ?></strong>
+                        <p><?= $escaper->escapeHtml($row['detail']) ?></p>
+                        <p><?= $escaper->escapeHtml(__('Purchase evidence · %1', str_replace('_', ' ', $proof['reason']))) ?></p>
+                        <p><?= $escaper->escapeHtml($proof['disclosure']) ?></p>
+                    <?php elseif ($type === 'community'): ?>
+                        <strong><?= $escaper->escapeHtml($row['question']) ?></strong>
+                        <p><?= $escaper->escapeHtml($row['answer']) ?></p>
+                        <p><?= $escaper->escapeHtml($row['disclosure']) ?></p>
+                        <small><?= $escaper->escapeHtml($row['status'] === 'escalated'
+                            ? __('Reported · remains visible until a moderator decides') : $row['status']) ?></small>
+                    <?php else: ?>
+                        <a href="<?= $escaper->escapeUrl($block->getUrl('*/*/index', ['review_id' => $row['review_id']])) ?>">
+                            <?= $escaper->escapeHtml(__('Review #%1 · %2', $row['review_id'], $row['category'])) ?>
+                        </a>
+                        <p><?= $escaper->escapeHtml($row['status']) ?></p>
+                        <p><?= $escaper->escapeHtml($row['appeal'] ?? '') ?></p>
+                        <small><?= $escaper->escapeHtml(__('Resolve the report here. Use native moderation to change review visibility.')) ?></small>
+                    <?php endif; ?>
+                </div>
+                <form method="post" action="<?= $escaper->escapeUrl($block->getUrl('*/*/save')) ?>">
+                    <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($block->getFormKey()) ?>">
+                    <input type="hidden" name="type" value="<?= $escaper->escapeHtmlAttr($type) ?>">
+                    <input type="hidden" name="id" value="<?= (int)$id ?>">
+                    <input type="hidden" name="store_id" value="<?= (int)$store ?>">
+                    <input type="hidden" name="revision" value="<?= (int)$row['revision'] ?>">
+                    <?php if ($type === 'staff'): ?>
+                        <label><?= $escaper->escapeHtml(__('Public reply')) ?>
+                            <textarea class="admin__control-textarea" name="text" rows="3"
+                                      maxlength="2000"><?= $escaper->escapeHtml($row['reply'] ?? '') ?></textarea>
+                        </label>
+                        <label><input name="featured" type="checkbox" value="1"<?= $row['featured'] ? ' checked' : '' ?>>
+                            <?= $escaper->escapeHtml(__('Feature with a store label')) ?></label>
+                        <button class="action-primary"><?= $escaper->escapeHtml(__('Save Reply')) ?></button>
+                    <?php else: ?>
+                        <label><?= $escaper->escapeHtml(__('Decision reason')) ?>
+                            <input class="admin__control-text" name="text" required maxlength="64"
+                                   value="<?= $escaper->escapeHtmlAttr($row['reason'] ?? '') ?>">
+                        </label>
+                        <button name="decision" value="<?= $type === 'report' ? 'accepted' : 'published' ?>">
+                            <?= $escaper->escapeHtml($type === 'report' ? __('Accept Report') : __('Publish')) ?>
+                        </button>
+                        <button name="decision" value="<?= $type === 'report' ? 'dismissed' : 'declined' ?>">
+                            <?= $escaper->escapeHtml($type === 'report' ? __('Dismiss') : __('Decline')) ?>
+                        </button>
+                    <?php endif; ?>
+                </form>
+            </article>
+        <?php endforeach; ?>
+    <?php endforeach; ?>
+    <?php foreach ([-1 => __('Previous Page'), 1 => __('Next Page')] as $change => $label): ?>
+        <?php if ($data['page'] + $change > 0 && ($change < 0 || max(count($data['reviews']), count($data['community'])) === 15)): ?>
+            <a href="<?= $escaper->escapeUrl($block->getUrl('*/*/index', ['page' => $data['page'] + $change])) ?>">
+                <?= $escaper->escapeHtml($label) ?>
+            </a>
+        <?php endif; ?>
+    <?php endforeach; ?>
+</div>

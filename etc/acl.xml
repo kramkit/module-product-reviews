@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Acl/etc/acl.xsd">
+    <acl>
+        <resources>
+            <resource id="Magento_Backend::admin">
+                <resource id="Magento_Backend::marketing">
+                    <resource id="Magento_Backend::marketing_user_content">
+                        <resource id="KramKit_ProductReviews::moderate" title="Moderate Product Questions" translate="title"/>
+                        <resource id="KramKit_ProductReviews::route" title="Transfer Product Questions Between Teams" translate="title"/>
+                        <resource id="KramKit_ProductReviews::support" title="View Question Response Report" translate="title"/>
+                        <resource id="KramKit_ProductReviews::publish" title="Publish Answers and Moderate Reviews" translate="title"/>
+                        <resource id="KramKit_ProductReviews::insights" title="View Discussion Search Reports" translate="title"/>
+                        <resource id="KramKit_ProductReviews::recommendations" title="Review and Approve Topic Suggestions" translate="title"/>
+                        <resource id="KramKit_ProductReviews::erase" title="Redact and Erase Questions" translate="title"/>
+                    </resource>
+                </resource>
+                <resource id="Magento_Backend::stores">
+                    <resource id="Magento_Backend::stores_settings">
+                        <resource id="Magento_Config::config">
+                            <resource id="KramKit_ProductReviews::config" title="Product Reviews and Q&amp;A Settings" translate="title"/>
+                        </resource>
+                    </resource>
+                </resource>
+            </resource>
+        </resources>
+    </acl>
+</config>

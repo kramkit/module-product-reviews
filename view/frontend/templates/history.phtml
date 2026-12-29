@@ -1,0 +1,43 @@
+<?php
+/** @var \KramKit\ProductReviews\Block\History $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$records = $block->records();
+?>
+<h2><?= $escaper->escapeHtml(__('Questions')) ?></h2>
+<?php if (!$records['questions']): ?>
+    <p><?= $escaper->escapeHtml(__('No questions on this page.')) ?></p>
+<?php endif; ?>
+<?php foreach ($records['questions'] as $row): ?>
+    <article>
+        <h3><?= $escaper->escapeHtml($row['question']) ?></h3>
+        <small><?= $escaper->escapeHtml(__('%1 · %2 · %3', $row['sku'], $row['created_at'],
+            $row['is_private'] ? __('Private') : __('Public after approval'))) ?></small>
+        <p><?= $escaper->escapeHtml($row['status'] === 'published' ? $row['answer']
+            : ($row['status'] === 'pending' ? __('Awaiting an answer') : __('Closed'))) ?></p>
+    </article>
+<?php endforeach; ?>
+<h2><?= $escaper->escapeHtml(__('Review reports')) ?></h2>
+<?php foreach ($records['reports'] as $row): ?>
+    <p><?= $escaper->escapeHtml(__('Review #%1 · %2 · %3', $row['review_id'], $row['category'], $row['status'])) ?></p>
+    <?php if ($row['status'] === 'dismissed' && !$row['appeal']): ?>
+        <form action="<?= $escaper->escapeUrl($block->getUrl('kramkit_reviews/question/post', ['_scope_to_url' => true])) ?>" method="post">
+            <?= $block->getBlockHtml('formkey') ?>
+            <input type="hidden" name="report_id" value="<?= (int)$row['report_id'] ?>">
+            <input type="hidden" name="product_id" value="<?= (int)$row['product_id'] ?>">
+            <label><?= $escaper->escapeHtml(__('Why should the store reconsider?')) ?>
+                <textarea name="text" required maxlength="2000" rows="3"></textarea>
+            </label>
+            <button name="action" value="appeal"><?= $escaper->escapeHtml(__('Appeal decision')) ?></button>
+        </form>
+    <?php endif; ?>
+<?php endforeach; ?>
+<?php if ($records['page'] > 1): ?>
+    <a href="<?= $escaper->escapeUrl($block->getUrl('*/*/index', ['_scope_to_url' => true, 'page' => $records['page'] - 1])) ?>">
+        <?= $escaper->escapeHtml(__('Previous')) ?>
+    </a>
+<?php endif; ?>
+<?php if (max(count($records['questions']), count($records['reports'])) === 20): ?>
+    <a href="<?= $escaper->escapeUrl($block->getUrl('*/*/index', ['_scope_to_url' => true, 'page' => $records['page'] + 1])) ?>">
+        <?= $escaper->escapeHtml(__('Next')) ?>
+    </a>
+<?php endif; ?>

@@ -1,0 +1,491 @@
+<?xml version="1.0"?>
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="review" resource="default">
+        <index referenceId="KK_REVIEW_PRODUCT_VISIBILITY" indexType="btree">
+            <column name="entity_pk_value"/>
+            <column name="entity_id"/>
+            <column name="status_id"/>
+            <column name="created_at"/>
+        </index>
+    </table>
+    <table name="kramkit_product_question" resource="default" engine="innodb" comment="Product Questions and Store Answers">
+        <column xsi:type="int" name="question_id" unsigned="true" nullable="false" identity="true" comment="Question ID"/>
+        <column xsi:type="smallint" name="store_id" unsigned="true" nullable="false" comment="Store View ID"/>
+        <column xsi:type="int" name="product_id" unsigned="true" nullable="false" comment="Product ID"/>
+        <column xsi:type="varchar" name="signature" length="64" nullable="false" comment="Normalized Question Digest"/>
+        <column xsi:type="text" name="question" nullable="false" comment="Shopper Question"/>
+        <column xsi:type="text" name="answer" nullable="true" comment="Store Answer"/>
+        <column xsi:type="varchar" name="status" length="16" nullable="false" default="pending" comment="Publication State"/>
+        <column xsi:type="int" name="revision" unsigned="true" nullable="false" default="1" comment="Revision"/>
+        <column xsi:type="timestamp" name="created_at" nullable="false" default="CURRENT_TIMESTAMP" on_update="false" comment="Submitted At"/>
+        <column xsi:type="timestamp" name="updated_at" nullable="false" default="CURRENT_TIMESTAMP" on_update="true" comment="Updated At"/>
+        <column xsi:type="int" name="customer_id" unsigned="true" nullable="true" comment="Customer Id"/>
+        <column xsi:type="boolean" name="is_private" default="0" nullable="false" comment="Is Private"/>
+        <column xsi:type="boolean" name="notify" default="0" nullable="false" comment="Notify"/>
+        <column xsi:type="int" name="assigned_to" unsigned="true" nullable="true" comment="Assigned To"/>
+        <column xsi:type="varchar" name="team_code" length="32" nullable="true" comment="Current Support Team"/>
+        <column xsi:type="datetime" name="waiting_since" nullable="true" comment="Most Recent Return to Pending in UTC"/>
+        <column xsi:type="datetime" name="resolved_at" nullable="true" comment="Last Closure of Current Cycle in UTC"/>
+        <column xsi:type="datetime" name="first_answered_at" nullable="true" comment="First Store Answer in UTC"/>
+        <column xsi:type="varchar" name="first_team_code" length="32" nullable="true" comment="Team at First Answer"/>
+        <column xsi:type="int" name="first_business_seconds" unsigned="true" nullable="true" comment="Working Seconds to First Answer"/>
+        <column xsi:type="int" name="first_target_seconds" unsigned="true" nullable="true" comment="Working Seconds Allowed at First Answer"/>
+        <column xsi:type="text" name="draft" nullable="true" comment="Draft"/>
+        <column xsi:type="int" name="source_id" unsigned="true" nullable="true" comment="Source Id"/>
+        <column xsi:type="int" name="source_revision" unsigned="true" nullable="true" comment="Source Revision"/>
+        <column xsi:type="timestamp" name="answered_at" nullable="true" on_update="false" comment="Answered At"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="question_id"/></constraint>
+        <constraint xsi:type="foreign" referenceId="KRAMKIT_PRODUCT_QUESTION_STORE_ID_STORE_STORE_ID" table="kramkit_product_question" column="store_id" referenceTable="store" referenceColumn="store_id" onDelete="CASCADE"/>
+        <constraint xsi:type="foreign" referenceId="KRAMKIT_PRD_QUESTION_PRD_ID_CAT_PRD_ENTT_ENTT_ID" table="kramkit_product_question" column="product_id" referenceTable="catalog_product_entity" referenceColumn="entity_id" onDelete="CASCADE"/>
+        <constraint xsi:type="unique" referenceId="KRAMKIT_PRODUCT_QUESTION_STORE_ID_PRODUCT_ID_SIGNATURE">
+            <column name="store_id"/>
+            <column name="product_id"/>
+            <column name="signature"/>
+        </constraint>
+        <index referenceId="KRAMKIT_PRODUCT_QUESTION_STORE_ID_PRODUCT_ID_STATUS_QUESTION_ID" indexType="btree">
+            <column name="store_id"/>
+            <column name="product_id"/>
+            <column name="status"/>
+            <column name="question_id"/>
+        </index>
+        <index referenceId="KRAMKIT_PRODUCT_QUESTION_STATUS_QUESTION_ID" indexType="btree">
+            <column name="status"/>
+            <column name="question_id"/>
+        </index>
+        <index referenceId="KK_QUESTION_INBOX" indexType="btree">
+            <column name="store_id"/>
+            <column name="status"/>
+            <column name="created_at"/>
+            <column name="question_id"/>
+            <column name="assigned_to"/>
+            <column name="is_private"/>
+            <column name="team_code"/>
+            <column name="waiting_since"/>
+        </index>
+        <index referenceId="KK_QUESTION_REPLIES" indexType="btree">
+            <column name="store_id"/>
+            <column name="first_answered_at"/>
+            <column name="first_team_code"/>
+            <column name="first_business_seconds"/>
+            <column name="first_target_seconds"/>
+            <column name="created_at"/>
+            <column name="status"/>
+            <column name="is_private"/>
+        </index>
+        <index referenceId="KK_QUESTION_CLOSED" indexType="btree">
+            <column name="store_id"/>
+            <column name="resolved_at"/>
+            <column name="team_code"/>
+            <column name="status"/>
+            <column name="is_private"/>
+        </index>
+        <index referenceId="KK_QUESTION_CUSTOMER_STORE" indexType="btree">
+            <column name="customer_id"/>
+            <column name="store_id"/>
+        </index>
+        <index referenceId="KK_QUESTION_SOURCE" indexType="btree"><column name="source_id"/></index>
+    </table>
+    <table name="kramkit_question_moderation" resource="default" engine="innodb" comment="Question Moderation Decisions">
+        <column xsi:type="int" name="question_id" unsigned="true" nullable="false" comment="Question ID"/>
+        <column xsi:type="int" name="revision" unsigned="true" nullable="false" comment="Revision"/>
+        <column xsi:type="int" name="admin_id" unsigned="true" nullable="false" comment="Acting Admin ID"/>
+        <column xsi:type="varchar" name="status" length="16" nullable="false" comment="Resulting State"/>
+        <column xsi:type="varchar" name="team_code" length="32" nullable="true" comment="Support Team After Decision"/>
+        <column xsi:type="varchar" name="reason" length="24" nullable="true" comment="Decline Reason"/>
+        <column xsi:type="timestamp" name="created_at" nullable="false" default="CURRENT_TIMESTAMP" on_update="false" comment="Decision Time"/>
+        <column xsi:type="int" name="source_id" unsigned="true" nullable="true" comment="Source Id"/>
+        <column xsi:type="int" name="source_revision" unsigned="true" nullable="true" comment="Source Revision"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="question_id"/>
+            <column name="revision"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="FK_96E0246340B98CF4D267F8E2FD106013" table="kramkit_question_moderation" column="question_id" referenceTable="kramkit_product_question" referenceColumn="question_id" onDelete="CASCADE"/>
+    </table>
+    <table name="kramkit_review_staff" resource="default" engine="innodb" comment="Store Replies and Editorial Features">
+        <column xsi:type="bigint" name="review_id" unsigned="true" nullable="false" comment="Review Id"/>
+        <column xsi:type="smallint" name="store_id" unsigned="true" nullable="false" comment="Store Id"/>
+        <column xsi:type="text" name="reply" nullable="true" comment="Reply"/>
+        <column xsi:type="boolean" name="featured" default="0" nullable="false" comment="Featured"/>
+        <column xsi:type="int" name="admin_id" unsigned="true" nullable="true" comment="Admin Id"/>
+        <column xsi:type="int" name="revision" unsigned="true" default="1" nullable="false" comment="Revision"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="review_id"/>
+            <column name="store_id"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="KRAMKIT_REVIEW_STAFF_REVIEW_ID_FK" table="kramkit_review_staff" column="review_id" referenceTable="review" referenceColumn="review_id" onDelete="CASCADE"/>
+        <constraint xsi:type="foreign" referenceId="KRAMKIT_REVIEW_STAFF_STORE_ID_FK" table="kramkit_review_staff" column="store_id" referenceTable="store" referenceColumn="store_id" onDelete="CASCADE"/>
+    </table>
+    <table name="kramkit_review_vote" resource="default" engine="innodb" comment="One Helpfulness Vote per Buyer">
+        <column xsi:type="bigint" name="review_id" unsigned="true" nullable="false" comment="Review Id"/>
+        <column xsi:type="smallint" name="store_id" unsigned="true" nullable="false" comment="Store Id"/>
+        <column xsi:type="int" name="customer_id" unsigned="true" nullable="false" comment="Customer Id"/>
+        <column xsi:type="boolean" name="helpful" default="1" nullable="false" comment="Helpful"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="review_id"/>
+            <column name="store_id"/>
+            <column name="customer_id"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="KRAMKIT_REVIEW_VOTE_REVIEW_ID_FK" table="kramkit_review_vote" column="review_id" referenceTable="review" referenceColumn="review_id" onDelete="CASCADE"/>
+        <constraint xsi:type="foreign" referenceId="KRAMKIT_REVIEW_VOTE_STORE_ID_FK" table="kramkit_review_vote" column="store_id" referenceTable="store" referenceColumn="store_id" onDelete="CASCADE"/>
+        <constraint xsi:type="foreign" referenceId="KRAMKIT_REVIEW_VOTE_CUSTOMER_ID_FK" table="kramkit_review_vote" column="customer_id" referenceTable="customer_entity" referenceColumn="entity_id" onDelete="CASCADE"/>
+    </table>
+    <table name="kramkit_review_report" resource="default" engine="innodb" comment="Review Moderation and Reporter Appeals">
+        <column xsi:type="int" name="report_id" unsigned="true" identity="true" nullable="false" comment="Report Id"/>
+        <column xsi:type="bigint" name="review_id" unsigned="true" nullable="false" comment="Review Id"/>
+        <column xsi:type="smallint" name="store_id" unsigned="true" nullable="false" comment="Store Id"/>
+        <column xsi:type="int" name="customer_id" unsigned="true" nullable="false" comment="Customer Id"/>
+        <column xsi:type="varchar" name="category" length="24" nullable="false" comment="Category"/>
+        <column xsi:type="text" name="appeal" nullable="true" comment="Appeal"/>
+        <column xsi:type="varchar" name="status" length="16" default="pending" nullable="false" comment="Status"/>
+        <column xsi:type="int" name="revision" unsigned="true" default="1" nullable="false" comment="Revision"/>
+        <column xsi:type="int" name="admin_id" unsigned="true" nullable="true" comment="Admin Id"/>
+        <column xsi:type="varchar" name="reason" length="64" nullable="true" comment="Reason"/>
+        <column xsi:type="timestamp" name="created_at" on_update="false" default="CURRENT_TIMESTAMP" nullable="false" comment="Created At"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="report_id"/>
+        </constraint>
+        <constraint xsi:type="unique" referenceId="KK_REPORT_REVIEW_ID_STORE_ID_CUSTOMER_ID">
+            <column name="review_id"/>
+            <column name="store_id"/>
+            <column name="customer_id"/>
+        </constraint>
+        <index indexType="btree" referenceId="KK_REPORT_STORE_ID_STATUS">
+            <column name="store_id"/>
+            <column name="status"/>
+        </index>
+        <constraint xsi:type="foreign" referenceId="KRAMKIT_REVIEW_REPORT_REVIEW_ID_FK" table="kramkit_review_report" column="review_id" referenceTable="review" referenceColumn="review_id" onDelete="CASCADE"/>
+        <constraint xsi:type="foreign" referenceId="KRAMKIT_REVIEW_REPORT_STORE_ID_FK" table="kramkit_review_report" column="store_id" referenceTable="store" referenceColumn="store_id" onDelete="CASCADE"/>
+        <constraint xsi:type="foreign" referenceId="KRAMKIT_REVIEW_REPORT_CUSTOMER_ID_FK" table="kramkit_review_report" column="customer_id" referenceTable="customer_entity" referenceColumn="entity_id" onDelete="CASCADE"/>
+    </table>
+    <table name="kramkit_question_community" resource="default" engine="innodb" comment="Buyer Contributions">
+        <column xsi:type="int" name="contribution_id" unsigned="true" identity="true" nullable="false" comment="Contribution Id"/>
+        <column xsi:type="int" name="question_id" unsigned="true" nullable="false" comment="Question Id"/>
+        <column xsi:type="int" name="customer_id" unsigned="true" nullable="false" comment="Customer Id"/>
+        <column xsi:type="text" name="answer" nullable="false" comment="Answer"/>
+        <column xsi:type="text" name="disclosure" nullable="false" comment="Disclosure"/>
+        <column xsi:type="varchar" name="status" length="16" default="pending" nullable="false" comment="Status"/>
+        <column xsi:type="int" name="revision" unsigned="true" default="1" nullable="false" comment="Revision"/>
+        <column xsi:type="int" name="admin_id" unsigned="true" nullable="true" comment="Admin Id"/>
+        <column xsi:type="varchar" name="reason" length="64" nullable="true" comment="Reason"/>
+        <column xsi:type="timestamp" name="created_at" on_update="false" default="CURRENT_TIMESTAMP" nullable="false" comment="Created At"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="contribution_id"/>
+        </constraint>
+        <constraint xsi:type="unique" referenceId="KK_COMMUNITY_QUESTION_ID_CUSTOMER_ID">
+            <column name="question_id"/>
+            <column name="customer_id"/>
+        </constraint>
+        <index indexType="btree" referenceId="KK_COMMUNITY_STATUS_QUESTION_ID">
+            <column name="status"/>
+            <column name="question_id"/>
+        </index>
+        <constraint xsi:type="foreign" referenceId="KRAMKIT_QUESTION_COMMUNITY_QUESTION_ID_FK" table="kramkit_question_community" column="question_id" referenceTable="kramkit_product_question" referenceColumn="question_id" onDelete="CASCADE"/>
+        <constraint xsi:type="foreign" referenceId="KRAMKIT_QUESTION_COMMUNITY_CUSTOMER_ID_FK" table="kramkit_question_community" column="customer_id" referenceTable="customer_entity" referenceColumn="entity_id" onDelete="CASCADE"/>
+    </table>
+    <table name="kramkit_review_family" resource="default" engine="innodb" comment="Opted In Product Variants">
+        <column xsi:type="smallint" name="store_id" unsigned="true" nullable="false" comment="Store Id"/>
+        <column xsi:type="int" name="product_id" unsigned="true" nullable="false" comment="Product Id"/>
+        <column xsi:type="varchar" name="fingerprint" length="64" nullable="false" comment="Fingerprint"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="store_id"/>
+            <column name="product_id"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="KRAMKIT_REVIEW_FAMILY_PRODUCT_ID_FK" table="kramkit_review_family" column="product_id" referenceTable="catalog_product_entity" referenceColumn="entity_id" onDelete="CASCADE"/>
+        <constraint xsi:type="foreign" referenceId="KRAMKIT_REVIEW_FAMILY_STORE_ID_FK" table="kramkit_review_family" column="store_id" referenceTable="store" referenceColumn="store_id" onDelete="CASCADE"/>
+    </table>
+    <table name="kramkit_review_contact" resource="default" engine="innodb" comment="Product Reviews Global Contact Controls">
+        <column xsi:type="varchar" name="recipient" nullable="false" comment="Contact Digest" length="64"/>
+        <column xsi:type="smallint" name="suppressed" nullable="false" comment="Global Delivery Suppression" unsigned="true" default="0"/>
+        <column xsi:type="smallint" name="unsubscribed" nullable="false" comment="Invitation Opt-out" unsigned="true" default="0"/>
+        <column xsi:type="datetime" name="updated_at" nullable="false" comment="Control Changed At"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+          <column name="recipient"/>
+        </constraint>
+      </table>
+      <table name="kramkit_review_contact_consent" resource="default" engine="innodb" comment="Product Review Invitation Consent">
+        <column xsi:type="varchar" name="recipient" nullable="false" comment="Contact Digest" length="64"/>
+        <column xsi:type="smallint" name="store_id" nullable="false" comment="Store View ID" unsigned="true"/>
+        <column xsi:type="varchar" name="evidence" nullable="false" comment="Consent Record Reference" length="120"/>
+        <column xsi:type="datetime" name="granted_at" nullable="false" comment="Consent Recorded At"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+          <column name="recipient"/>
+          <column name="store_id"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="KRAMKIT_REVIEWS_CONSENT_STORE" table="kramkit_review_contact_consent" column="store_id" referenceTable="store" referenceColumn="store_id" onDelete="CASCADE"/>
+      </table>
+      <table name="kramkit_review_delivery_receipt" resource="default" engine="innodb" comment="Product Review Order Delivery Confirmation">
+        <column xsi:type="int" name="order_id" nullable="false" comment="Order ID" unsigned="true"/>
+        <column xsi:type="datetime" name="delivered_at" nullable="false" comment="Delivered At"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+          <column name="order_id"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="KRAMKIT_REVIEWS_DELIVERY_RECEIPT_ORDER" table="kramkit_review_delivery_receipt" column="order_id" referenceTable="sales_order" referenceColumn="entity_id" onDelete="CASCADE"/>
+      </table>
+      <table name="kramkit_review_mail_job" resource="default" engine="innodb" comment="Product Review and Question Mail Queue">
+        <column xsi:type="int" name="job_id" nullable="false" comment="Mail Job ID" unsigned="true" identity="true"/>
+        <column xsi:type="smallint" name="store_id" nullable="false" comment="Store View ID" unsigned="true"/>
+        <column xsi:type="varchar" name="kind" nullable="false" comment="Message Type" length="16"/>
+        <column xsi:type="int" name="source_id" nullable="false" comment="Order or Question ID" unsigned="true"/>
+        <column xsi:type="varchar" name="campaign" nullable="false" comment="Campaign or Answer Revision" length="32"/>
+        <column xsi:type="varchar" name="recipient" nullable="false" comment="Contact Digest" length="64"/>
+        <column xsi:type="varchar" name="status" nullable="false" comment="Delivery Status" length="16"/>
+        <column xsi:type="smallint" name="attempts" nullable="false" comment="Preparation Attempts" unsigned="true" default="0"/>
+        <column xsi:type="datetime" name="due_at" nullable="false" comment="Next Check At"/>
+        <column xsi:type="datetime" name="created_at" nullable="false" comment="Queued At"/>
+        <column xsi:type="datetime" name="updated_at" nullable="false" comment="Last State Change At"/>
+        <column xsi:type="datetime" name="handoff_at" nullable="true" comment="Transport Attempt At"/>
+        <column xsi:type="varchar" name="token_hash" nullable="true" comment="Invitation Token Digest" length="64"/>
+        <column xsi:type="datetime" name="expires_at" nullable="true" comment="Invitation Expires At"/>
+        <column xsi:type="datetime" name="consumed_at" nullable="true" comment="Invitation Used At"/>
+        <column xsi:type="text" name="items" nullable="true" comment="Offered Order Item IDs"/>
+        <column xsi:type="text" name="incentive_disclosure" nullable="true" comment="Terms Disclosed to the Invitee"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+          <column name="job_id"/>
+        </constraint>
+        <constraint xsi:type="unique" referenceId="KRAMKIT_REVIEW_MAIL_SOURCE">
+          <column name="kind"/>
+          <column name="source_id"/>
+          <column name="campaign"/>
+        </constraint>
+        <constraint xsi:type="unique" referenceId="KRAMKIT_REVIEW_MAIL_TOKEN">
+          <column name="token_hash"/>
+        </constraint>
+        <index indexType="btree" referenceId="KRAMKIT_REVIEW_MAIL_DUE">
+          <column name="status"/>
+          <column name="due_at"/>
+        </index>
+        <index indexType="btree" referenceId="KRAMKIT_REVIEW_MAIL_CONTACT_HANDOFF">
+          <column name="recipient"/>
+          <column name="handoff_at"/>
+        </index>
+        <index indexType="btree" referenceId="KRAMKIT_REVIEW_MAIL_STORE_UPDATED">
+          <column name="store_id"/>
+          <column name="updated_at"/>
+        </index>
+        <constraint xsi:type="foreign" referenceId="KRAMKIT_REVIEWS_MAIL_JOB_STORE" table="kramkit_review_mail_job" column="store_id" referenceTable="store" referenceColumn="store_id" onDelete="CASCADE"/>
+      </table>
+      <table name="kramkit_review_mail_event" resource="default" engine="innodb" comment="Product Review Mail Decision History">
+        <column xsi:type="bigint" name="event_id" nullable="false" comment="Event ID" unsigned="true" identity="true"/>
+        <column xsi:type="int" name="job_id" nullable="false" comment="Mail Job ID" unsigned="true"/>
+        <column xsi:type="varchar" name="decision" nullable="false" comment="Delivery Decision" length="40"/>
+        <column xsi:type="datetime" name="created_at" nullable="false" comment="Decision At"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+          <column name="event_id"/>
+        </constraint>
+        <index indexType="btree" referenceId="KRAMKIT_REVIEW_MAIL_EVENT_JOB">
+          <column name="job_id"/>
+        </index>
+        <constraint xsi:type="foreign" referenceId="KRAMKIT_REVIEWS_MAIL_EVENT_JOB" table="kramkit_review_mail_event" column="job_id" referenceTable="kramkit_review_mail_job" referenceColumn="job_id" onDelete="CASCADE"/>
+      </table>
+      <table name="kramkit_review_invitation_proof" resource="default" engine="innodb" comment="Single-use Order Item Review Evidence">
+        <column xsi:type="bigint" name="review_id" nullable="false" comment="Native Review ID" unsigned="true"/>
+        <column xsi:type="int" name="order_item_id" nullable="false" comment="Purchased Order Item ID" unsigned="true"/>
+        <column xsi:type="smallint" name="store_id" nullable="false" comment="Invitation Store View ID" unsigned="true"/>
+        <column xsi:type="text" name="incentive_disclosure" nullable="true" comment="Terms Disclosed to the Invitee"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+          <column name="review_id"/>
+        </constraint>
+        <index indexType="btree" referenceId="KRAMKIT_REVIEW_INVITE_PROOF_ITEM">
+          <column name="order_item_id"/>
+        </index>
+        <constraint xsi:type="foreign" referenceId="KRAMKIT_REVIEW_INVITE_PROOF_REVIEW" table="kramkit_review_invitation_proof" column="review_id" referenceTable="review" referenceColumn="review_id" onDelete="CASCADE"/>
+        <constraint xsi:type="foreign" referenceId="KRAMKIT_REVIEW_INVITE_PROOF_STORE" table="kramkit_review_invitation_proof" column="store_id" referenceTable="store" referenceColumn="store_id" onDelete="CASCADE"/>
+      </table>
+    <table name="kramkit_review_media" resource="default" engine="innodb" comment="Review Media Renditions">
+        <column xsi:type="int" name="media_id" unsigned="true" nullable="false" identity="true" comment="Media ID"/>
+        <column xsi:type="bigint" name="review_id" unsigned="true" nullable="false" comment="Native Review ID"/>
+        <column xsi:type="int" name="product_id" unsigned="true" nullable="false" comment="Product ID"/>
+        <column xsi:type="smallint" name="store_id" unsigned="true" nullable="false" comment="Store View ID"/>
+        <column xsi:type="int" name="customer_id" unsigned="true" nullable="false" comment="Review Author ID"/>
+        <column xsi:type="varchar" name="kind" length="8" nullable="false" comment="Rendition Type"/>
+        <column xsi:type="varchar" name="status" length="12" nullable="false" default="pending" comment="Moderation Status"/>
+        <column xsi:type="int" name="revision" unsigned="true" nullable="false" default="1" comment="Moderation Revision"/>
+        <column xsi:type="varchar" name="caption" length="300" nullable="false" comment="Description"/>
+        <column xsi:type="text" name="captions" nullable="true" comment="Sanitized Caption Track"/>
+        <column xsi:type="text" name="transcript" nullable="true" comment="Plain Text Equivalent"/>
+        <column xsi:type="mediumblob" name="rendition" nullable="true" comment="Reencoded File"/>
+        <column xsi:type="smallint" name="rights_version" unsigned="true" nullable="false" comment="Accepted Rights Statement Version"/>
+        <column xsi:type="timestamp" name="created_at" nullable="false" default="CURRENT_TIMESTAMP" on_update="false" comment="Uploaded At"/>
+        <column xsi:type="timestamp" name="updated_at" nullable="false" default="CURRENT_TIMESTAMP" on_update="true" comment="Updated At"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="media_id"/></constraint>
+        <constraint xsi:type="foreign" referenceId="KK_REVIEW_MEDIA_REVIEW_ID" table="kramkit_review_media" column="review_id" referenceTable="review" referenceColumn="review_id" onDelete="CASCADE"/>
+        <constraint xsi:type="foreign" referenceId="KK_REVIEW_MEDIA_PRODUCT_ID" table="kramkit_review_media" column="product_id" referenceTable="catalog_product_entity" referenceColumn="entity_id" onDelete="CASCADE"/>
+        <constraint xsi:type="foreign" referenceId="KK_REVIEW_MEDIA_STORE_ID" table="kramkit_review_media" column="store_id" referenceTable="store" referenceColumn="store_id" onDelete="CASCADE"/>
+        <constraint xsi:type="foreign" referenceId="KK_REVIEW_MEDIA_CUSTOMER_ID" table="kramkit_review_media" column="customer_id" referenceTable="customer_entity" referenceColumn="entity_id" onDelete="CASCADE"/>
+        <index referenceId="KK_REVIEW_MEDIA_FACETS" indexType="btree">
+            <column name="store_id"/>
+            <column name="product_id"/>
+            <column name="status"/>
+            <column name="review_id"/>
+            <column name="kind"/>
+        </index>
+        <index referenceId="KRAMKIT_REVIEW_MEDIA_STORE_STATUS_REVIEW" indexType="btree"><column name="store_id"/><column name="status"/><column name="review_id"/></index>
+        <index referenceId="KRAMKIT_REVIEW_MEDIA_CUSTOMER_STORE_STATUS" indexType="btree"><column name="customer_id"/><column name="store_id"/><column name="status"/></index>
+    </table>
+    <table name="kramkit_review_prompt" resource="default" engine="innodb" comment="Product Experience Responses">
+        <column xsi:type="int" name="prompt_id" unsigned="true" nullable="false" identity="true" comment="Response ID"/>
+        <column xsi:type="bigint" name="review_id" unsigned="true" nullable="false" comment="Native Review ID"/>
+        <column xsi:type="int" name="product_id" unsigned="true" nullable="false" comment="Product ID"/>
+        <column xsi:type="smallint" name="store_id" unsigned="true" nullable="false" comment="Store View ID"/>
+        <column xsi:type="int" name="customer_id" unsigned="true" nullable="false" comment="Review Author ID"/>
+        <column xsi:type="varchar" name="prompt" length="16" nullable="false" comment="Prompt Key"/>
+        <column xsi:type="varchar" name="response" length="300" nullable="false" comment="Original Response"/>
+        <column xsi:type="varchar" name="unit" length="8" nullable="false" comment="Selected Unit"/>
+        <column xsi:type="varchar" name="status" length="12" nullable="false" default="pending" comment="Moderation Status"/>
+        <column xsi:type="int" name="revision" unsigned="true" nullable="false" default="1" comment="Moderation Revision"/>
+        <column xsi:type="timestamp" name="created_at" nullable="false" default="CURRENT_TIMESTAMP" on_update="false" comment="Submitted At"/>
+        <column xsi:type="timestamp" name="updated_at" nullable="false" default="CURRENT_TIMESTAMP" on_update="true" comment="Updated At"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="prompt_id"/></constraint>
+        <constraint xsi:type="foreign" referenceId="KK_REVIEW_PROMPT_REVIEW_ID" table="kramkit_review_prompt" column="review_id" referenceTable="review" referenceColumn="review_id" onDelete="CASCADE"/>
+        <constraint xsi:type="foreign" referenceId="KK_REVIEW_PROMPT_PRODUCT_ID" table="kramkit_review_prompt" column="product_id" referenceTable="catalog_product_entity" referenceColumn="entity_id" onDelete="CASCADE"/>
+        <constraint xsi:type="foreign" referenceId="KK_REVIEW_PROMPT_STORE_ID" table="kramkit_review_prompt" column="store_id" referenceTable="store" referenceColumn="store_id" onDelete="CASCADE"/>
+        <constraint xsi:type="foreign" referenceId="KK_REVIEW_PROMPT_CUSTOMER_ID" table="kramkit_review_prompt" column="customer_id" referenceTable="customer_entity" referenceColumn="entity_id" onDelete="CASCADE"/>
+        <constraint xsi:type="unique" referenceId="KRAMKIT_REVIEW_PROMPT_REVIEW_STORE_PROMPT"><column name="review_id"/><column name="store_id"/><column name="prompt"/></constraint>
+        <index referenceId="KK_REVIEW_PROMPT_FACETS" indexType="btree">
+            <column name="store_id"/>
+            <column name="product_id"/>
+            <column name="status"/>
+            <column name="review_id"/>
+            <column name="prompt"/>
+        </index>
+        <index referenceId="KRAMKIT_REVIEW_PROMPT_STORE_STATUS_REVIEW" indexType="btree"><column name="store_id"/><column name="status"/><column name="review_id"/></index>
+    </table>
+    <table name="kramkit_review_media_audit" resource="default" engine="innodb" comment="Review Contribution Decisions">
+        <column xsi:type="bigint" name="review_id" unsigned="true" nullable="false" comment="Native Review ID"/>
+        <column xsi:type="smallint" name="store_id" unsigned="true" nullable="false" comment="Store View ID"/>
+        <column xsi:type="varchar" name="item_type" length="8" nullable="false" comment="Contribution Type"/>
+        <column xsi:type="int" name="item_id" unsigned="true" nullable="false" comment="Contribution ID"/>
+        <column xsi:type="int" name="revision" unsigned="true" nullable="false" comment="Decision Revision"/>
+        <column xsi:type="varchar" name="status" length="12" nullable="false" comment="Resulting State"/>
+        <column xsi:type="int" name="admin_id" unsigned="true" nullable="true" comment="Moderator ID"/>
+        <column xsi:type="varchar" name="reason" length="240" nullable="false" comment="Decision Reason"/>
+        <column xsi:type="timestamp" name="created_at" nullable="false" default="CURRENT_TIMESTAMP" on_update="false" comment="Decided At"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="item_type"/><column name="item_id"/><column name="revision"/></constraint>
+        <constraint xsi:type="foreign" referenceId="KK_REVIEW_MEDIA_AUDIT_REVIEW_ID" table="kramkit_review_media_audit" column="review_id" referenceTable="review" referenceColumn="review_id" onDelete="CASCADE"/>
+        <constraint xsi:type="foreign" referenceId="KK_REVIEW_MEDIA_AUDIT_STORE_ID" table="kramkit_review_media_audit" column="store_id" referenceTable="store" referenceColumn="store_id" onDelete="CASCADE"/>
+    </table>
+    <table name="kramkit_review_import" resource="default" engine="innodb" comment="Product Review Import Ownership">
+        <column xsi:type="varchar" name="source_key" length="64" nullable="false" comment="Source Identifier Digest"/>
+        <column xsi:type="bigint" name="review_id" unsigned="true" nullable="true" comment="Native Review ID"/>
+        <column xsi:type="varchar" name="run_id" length="32" nullable="false" comment="Import Run Identifier"/>
+        <column xsi:type="varchar" name="state" length="16" nullable="false" comment="Import Ownership State"/>
+        <column xsi:type="varchar" name="payload_hash" length="64" nullable="true" comment="Canonical Source Digest"/>
+        <column xsi:type="varchar" name="snapshot_hash" length="64" nullable="true" comment="Native Snapshot Digest"/>
+        <column xsi:type="text" name="metadata" nullable="true" comment="Original Rating and Import Provenance"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="source_key"/></constraint>
+        <constraint xsi:type="unique" referenceId="KRAMKIT_REVIEW_IMPORT_REVIEW_ID"><column name="review_id"/></constraint>
+        <constraint xsi:type="foreign" referenceId="KRAMKIT_REVIEW_IMPORT_REVIEW_ID_REVIEW_REVIEW_ID" table="kramkit_review_import" column="review_id" referenceTable="review" referenceColumn="review_id" onDelete="SET NULL"/>
+        <index referenceId="KRAMKIT_REVIEW_IMPORT_RUN_ID_SOURCE_KEY" indexType="btree">
+            <column name="run_id"/>
+            <column name="source_key"/>
+        </index>
+    </table>
+    <table name="kramkit_rv_knowledge_entry" resource="default" engine="innodb" comment="Product Knowledge Source Entries">
+        <column xsi:type="int" name="entry_id" unsigned="true" nullable="false" identity="true" comment="Entry ID"/>
+        <column xsi:type="int" name="revision" unsigned="true" nullable="false" comment="Current Source Revision"/>
+        <column xsi:type="varchar" name="state" length="16" nullable="false" comment="Source State"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="entry_id"/></constraint>
+    </table>
+    <table name="kramkit_rv_knowledge_source" resource="default" engine="innodb" comment="Product Knowledge Source Versions">
+        <column xsi:type="int" name="entry_id" unsigned="true" nullable="false" comment="Entry ID"/>
+        <column xsi:type="int" name="revision" unsigned="true" nullable="false" comment="Source Revision"/>
+        <column xsi:type="varchar" name="state" length="16" nullable="false" comment="Source State"/>
+        <column xsi:type="text" name="question" nullable="false" comment="Canonical Question"/>
+        <column xsi:type="text" name="answer" nullable="false" comment="Canonical Answer"/>
+        <column xsi:type="text" name="provenance" nullable="false" comment="Approved Source Reference"/>
+        <column xsi:type="text" name="attributes" nullable="false" comment="Tracked Product Attribute Codes"/>
+        <column xsi:type="int" name="actor_id" unsigned="true" nullable="false" comment="Operator Admin ID"/>
+        <column xsi:type="timestamp" name="created_at" nullable="false" default="CURRENT_TIMESTAMP" on_update="false" comment="Revision Creation Time"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="entry_id"/><column name="revision"/></constraint>
+        <constraint xsi:type="foreign" referenceId="KRAMKIT_RV_KNOWLEDGE_SOURCE_ENTRY" table="kramkit_rv_knowledge_source" column="entry_id" referenceTable="kramkit_rv_knowledge_entry" referenceColumn="entry_id" onDelete="CASCADE"/>
+    </table>
+    <table name="kramkit_rv_knowledge_scope" resource="default" engine="innodb" comment="Approved Store Product Knowledge Editions">
+        <column xsi:type="int" name="entry_id" unsigned="true" nullable="false" comment="Entry ID"/>
+        <column xsi:type="int" name="product_id" unsigned="true" nullable="false" comment="Product ID"/>
+        <column xsi:type="smallint" name="store_id" unsigned="true" nullable="false" comment="Store View ID"/>
+        <column xsi:type="int" name="revision" unsigned="true" nullable="false" comment="Local Edition Revision"/>
+        <column xsi:type="int" name="source_revision" unsigned="true" nullable="false" comment="Approved Source Revision"/>
+        <column xsi:type="varchar" name="state" length="16" nullable="false" comment="Local Publication State"/>
+        <column xsi:type="varchar" name="locale" length="35" nullable="false" comment="Approved Store Locale"/>
+        <column xsi:type="varchar" name="kind" length="16" nullable="false" comment="Local Edition Kind"/>
+        <column xsi:type="text" name="question" nullable="false" comment="Local Question"/>
+        <column xsi:type="text" name="answer" nullable="false" comment="Local Answer"/>
+        <column xsi:type="varchar" name="spec_digest" length="64" nullable="false" comment="Approved Specifications Digest"/>
+        <column xsi:type="timestamp" name="updated_at" nullable="false" default="CURRENT_TIMESTAMP" on_update="true" comment="Edition Update Time"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="entry_id"/><column name="product_id"/><column name="store_id"/></constraint>
+        <constraint xsi:type="foreign" referenceId="KRAMKIT_RV_KNOWLEDGE_SCOPE_ENTRY" table="kramkit_rv_knowledge_scope" column="entry_id" referenceTable="kramkit_rv_knowledge_entry" referenceColumn="entry_id" onDelete="CASCADE"/>
+        <constraint xsi:type="foreign" referenceId="KRAMKIT_RV_KNOWLEDGE_SCOPE_PRODUCT" table="kramkit_rv_knowledge_scope" column="product_id" referenceTable="catalog_product_entity" referenceColumn="entity_id" onDelete="CASCADE"/>
+        <constraint xsi:type="foreign" referenceId="KRAMKIT_RV_KNOWLEDGE_SCOPE_STORE" table="kramkit_rv_knowledge_scope" column="store_id" referenceTable="store" referenceColumn="store_id" onDelete="CASCADE"/>
+        <index referenceId="KRAMKIT_RV_KNOWLEDGE_SCOPE_PRODUCT_STORE" indexType="btree"><column name="product_id"/><column name="store_id"/><column name="state"/><column name="entry_id"/></index>
+    </table>
+    <table name="kramkit_rv_knowledge_audit" resource="default" engine="innodb" comment="Product Knowledge Local Edition Audit">
+        <column xsi:type="int" name="entry_id" unsigned="true" nullable="false" comment="Entry ID"/>
+        <column xsi:type="int" name="product_id" unsigned="true" nullable="false" comment="Product ID"/>
+        <column xsi:type="smallint" name="store_id" unsigned="true" nullable="false" comment="Store View ID"/>
+        <column xsi:type="int" name="revision" unsigned="true" nullable="false" comment="Local Edition Revision"/>
+        <column xsi:type="int" name="actor_id" unsigned="true" nullable="false" comment="Approving Admin ID"/>
+        <column xsi:type="varchar" name="action" length="16" nullable="false" comment="Decision Type"/>
+        <column xsi:type="varchar" name="note" length="255" nullable="false" comment="Decision Note"/>
+        <column xsi:type="text" name="snapshot" nullable="false" comment="Approved Scope and Specifications"/>
+        <column xsi:type="timestamp" name="created_at" nullable="false" default="CURRENT_TIMESTAMP" on_update="false" comment="Decision Time"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="entry_id"/><column name="product_id"/><column name="store_id"/><column name="revision"/></constraint>
+        <constraint xsi:type="foreign" referenceId="KRAMKIT_RV_KNOWLEDGE_AUDIT_ENTRY" table="kramkit_rv_knowledge_audit" column="entry_id" referenceTable="kramkit_rv_knowledge_entry" referenceColumn="entry_id" onDelete="CASCADE"/>
+    </table>
+    <table name="kramkit_review_score_state" resource="default" engine="innodb" comment="Current Per-Store Review Score Generation">
+            <column xsi:type="smallint" name="store_id" unsigned="true" nullable="false" comment="Store View ID"/>
+            <column xsi:type="bigint" name="revision" unsigned="true" nullable="false" default="0" comment="Change Revision"/>
+            <column xsi:type="varbinary" name="active_build" length="32" nullable="true" comment="Published Build"/>
+            <column xsi:type="varchar" name="topic_fingerprint" length="64" nullable="true" comment="Ordered Topic Fingerprint"/>
+            <column xsi:type="datetime" name="built_at" nullable="true" comment="Last Published Build Time"/>
+            <constraint xsi:type="primary" referenceId="PRIMARY"><column name="store_id"/></constraint>
+            <constraint xsi:type="foreign" referenceId="KRAMKIT_REVIEW_SCORE_STATE_STORE" table="kramkit_review_score_state" column="store_id" referenceTable="store" referenceColumn="store_id" onDelete="CASCADE"/>
+        </table>
+        <table name="kramkit_review_score" resource="default" engine="innodb" comment="Per-Store Native Review Scores">
+            <column xsi:type="smallint" name="store_id" unsigned="true" nullable="false" comment="Store View ID"/>
+            <column xsi:type="varbinary" name="build_id" length="32" nullable="false" comment="Build Identifier"/>
+            <column xsi:type="bigint" name="review_id" unsigned="true" nullable="false" comment="Native Review ID"/>
+            <column xsi:type="int" name="product_id" unsigned="true" nullable="false" comment="Product ID"/>
+            <column xsi:type="datetime" name="created_at" nullable="false" comment="Original Review Date"/>
+            <column xsi:type="smallint" name="stars" unsigned="true" nullable="false" comment="Rounded Mean of Active Dimensions"/>
+            <column xsi:type="smallint" name="topic_mask" unsigned="true" nullable="false" default="0" comment="Configured Topic Matches"/>
+            <constraint xsi:type="primary" referenceId="PRIMARY"><column name="store_id"/><column name="build_id"/><column name="review_id"/></constraint>
+            <index referenceId="KK_REVIEW_SCORE_BROWSE" indexType="btree">
+                <column name="store_id"/>
+                <column name="build_id"/>
+                <column name="product_id"/>
+                <column name="created_at"/>
+                <column name="review_id"/>
+            </index>
+            <index referenceId="KK_REVIEW_SCORE_DISTRIBUTION" indexType="btree">
+                <column name="store_id"/>
+                <column name="build_id"/>
+                <column name="product_id"/>
+                <column name="stars"/>
+            </index>
+            <constraint xsi:type="foreign" referenceId="KRAMKIT_REVIEW_SCORE_STORE" table="kramkit_review_score" column="store_id" referenceTable="store" referenceColumn="store_id" onDelete="CASCADE"/>
+            <constraint xsi:type="foreign" referenceId="KRAMKIT_REVIEW_SCORE_REVIEW" table="kramkit_review_score" column="review_id" referenceTable="review" referenceColumn="review_id" onDelete="CASCADE"/>
+        </table>
+    <table name="kramkit_review_search" resource="default" engine="innodb" comment="Anonymous Discussion Search Outcomes">
+        <column xsi:type="varbinary" name="receipt" length="32" nullable="false" comment="Single Result Set Receipt"/>
+        <column xsi:type="smallint" name="store_id" unsigned="true" nullable="false" comment="Store View"/>
+        <column xsi:type="int" name="product_id" unsigned="true" nullable="false" comment="Product"/>
+        <column xsi:type="date" name="search_day" nullable="false" comment="UTC Day"/>
+        <column xsi:type="varbinary" name="topic_key" length="64" nullable="false" comment="Configured Phrase Key or Other"/>
+        <column xsi:type="boolean" name="selected" nullable="false" default="0" comment="Topic Link Used"/>
+        <column xsi:type="boolean" name="no_match" nullable="false" default="0" comment="No Matching Evidence"/>
+        <column xsi:type="boolean" name="asked" nullable="false" default="0" comment="Question Form Opened"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="receipt"/></constraint>
+        <constraint xsi:type="foreign" referenceId="KK_RV_SEARCH_STORE" table="kramkit_review_search" column="store_id" referenceTable="store" referenceColumn="store_id" onDelete="CASCADE"/>
+        <constraint xsi:type="foreign" referenceId="KK_RV_SEARCH_PRODUCT" table="kramkit_review_search" column="product_id" referenceTable="catalog_product_entity" referenceColumn="entity_id" onDelete="CASCADE"/>
+        <index referenceId="KK_RV_SEARCH_DAY" indexType="btree"><column name="search_day"/></index>
+        <index referenceId="KK_RV_SEARCH_SCOPE" indexType="btree">
+            <column name="store_id"/>
+            <column name="product_id"/>
+            <column name="topic_key"/>
+            <column name="search_day"/>
+            <column name="selected"/>
+            <column name="no_match"/>
+            <column name="asked"/>
+        </index>
+    </table>
+</schema>

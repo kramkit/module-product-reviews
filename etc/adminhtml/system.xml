@@ -1,0 +1,163 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <tab id="kramkit" translate="label" sortOrder="510"><label>KramKit</label></tab>
+        <section id="kramkit_reviews" translate="label" sortOrder="170" showInDefault="1" showInWebsite="1" showInStore="1">
+            <label>Product Reviews &amp; Q&amp;A</label>
+            <tab>kramkit</tab>
+            <resource>KramKit_ProductReviews::config</resource>
+            <group id="general" translate="label" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Product Page</label>
+                <field id="enabled" type="select" translate="label comment" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Enable Product Reviews &amp; Q&amp;A</label>
+                    <comment>Search published answers and approved reviews together. Manage answers under Marketing → Product Questions. Review visibility follows the catalog review settings.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="allow_guests" type="select" translate="label comment" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Allow Guests to Ask Questions</label>
+                    <comment>All questions require a store answer and moderation before publication. Anyone who can view the product can read published answers.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="role_ids" type="text" translate="label comment" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Moderator Role IDs</label>
+                    <comment>Enter comma-separated role IDs for this store view. Leave blank to allow every role with the appropriate permission.</comment>
+
+                </field>
+                <field id="overdue_hours" type="text" translate="label comment" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Alert After Hours</label>
+                    <comment>Count working hours in the support calendar below. Without a calendar, count all hours. Use 1 to 8760 hours with a calendar.</comment>
+                    <validate>validate-digits</validate>
+                </field>
+                <field id="support_calendar" type="textarea" translate="label comment" sortOrder="41" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Support Calendar</label>
+                    <comment>Use store time. Enter one shift or closed date per line, for example Mon-Fri 09:00-17:00 or 2027-01-01. Leave blank for 24-hour coverage every day.</comment>
+                    <backend_model>KramKit\ProductReviews\Model\Config\Backend\SupportCalendar</backend_model>
+                </field>
+                <field id="support_teams" type="textarea" translate="label comment" sortOrder="42" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Support Teams</label>
+                    <comment>One team per line in the form code | label | Admin role IDs | SKU prefixes. Example fit | Fit advice | 4,7 | TRAIL-,BOOT- . Use * for all roles or a catch-all prefix. Leave prefixes blank for manual transfers only. Store permissions always apply.</comment>
+                    <backend_model>KramKit\ProductReviews\Model\Config\Backend\SupportTeams</backend_model>
+                </field>
+                <field id="show_options" type="select" translate="label comment" sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Show Purchased Options</label>
+                    <comment>Show the purchased configurable attributes only for a single confirmed variant.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="summaries" type="select" translate="label comment" sortOrder="60" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Show Review Highlights</label>
+                    <comment>Link to contrasting customer experiences when at least five ratings are available.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="score_index" type="select" translate="label comment" sortOrder="70" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Use the Review Score Index</label>
+                    <comment>Use a current per-store index when available. Rebuild after direct database imports.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="topics" type="textarea" translate="label comment" sortOrder="80" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Product Discussion Topics</label>
+                    <comment>Enter up to eight search phrases, one per line. Use Laptop fit | laptop to set a separate label. Leave blank to hide topic browsing.</comment>
+                    <backend_model>KramKit\ProductReviews\Model\Topics\ConfigBackend</backend_model>
+                </field>
+                <field id="insights" type="select" translate="label comment" sortOrder="90" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Measure Discussion Searches</label>
+                    <comment>Record anonymous topic choices, searches without matches and question form openings for 30 days. The report excludes groups with fewer than five searches. Review your store privacy settings before enabling.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+            </group>
+            <group id="collection" translate="label" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Review Invitations and Answer Notifications</label>
+                <field id="transport" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Delivery transport</label>
+                    <comment>Off, local test sink, or Magento email. The first two choices create no email traffic.</comment>
+                    <source_model>KramKit\ProductReviews\Model\Collection\TransportOptions</source_model>
+                </field>
+                <field id="audience" translate="label comment" type="select" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Invitation audience</label>
+                    <comment>Every address also requires explicit consent for this store view.</comment>
+                    <source_model>KramKit\ProductReviews\Model\Collection\AudienceOptions</source_model>
+                </field>
+                <field id="trigger" translate="label comment" type="select" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Fulfillment trigger</label>
+                    <comment>Delivery confirmation requires an order-level timestamp from the delivery operator.</comment>
+                    <source_model>KramKit\ProductReviews\Model\Collection\TriggerOptions</source_model>
+                </field>
+                <field id="campaign" translate="label comment" type="text" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Campaign key</label>
+                    <comment>Lowercase letters, digits and hyphens, up to 32 characters. Changing it can invite the same order again.</comment>
+                </field>
+                <field id="delay_days" translate="label comment" type="text" sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Default invitation delay (days)</label>
+                    <comment>0 to 90 calendar days measured from the fulfillment timestamp.</comment>
+                </field>
+                <field id="delay_by_type" translate="label comment" type="text" sortOrder="60" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Product type delays</label>
+                    <comment>Comma-separated Magento type and delay pairs, for example simple=7,configurable=21.</comment>
+                </field>
+                <field id="quiet_start" translate="label comment" type="text" sortOrder="70" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Quiet hours start (0–23)</label>
+                    <comment>Uses the store timezone. Equal start and end disables the quiet period.</comment>
+                </field>
+                <field id="quiet_end" translate="label comment" type="text" sortOrder="80" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Quiet hours end (0–23)</label>
+                    <comment>Delivery can resume at this hour in the store timezone.</comment>
+                </field>
+                <field id="cap" translate="label comment" type="text" sortOrder="90" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Invitation contact cap</label>
+                    <comment>Maximum invitations per address across stores during the configured window. 0 pauses invitations.</comment>
+                </field>
+                <field id="cap_days" translate="label comment" type="text" sortOrder="100" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Contact cap window (days)</label>
+                    <comment>1 to 365 days. Transport attempts with uncertain outcomes count toward the cap.</comment>
+                </field>
+                <field id="expiry_days" translate="label comment" type="text" sortOrder="110" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Review link validity (days)</label>
+                    <comment>1 to 90 days.</comment>
+                </field>
+                <field id="lookback_days" translate="label comment" type="text" sortOrder="120" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Order scanning window (days)</label>
+                    <comment>1 to 180 days from order creation. Applies to new and queued invitations.</comment>
+                </field>
+                <field id="retention_days" translate="label comment" type="text" sortOrder="130" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Delivery history retention (days)</label>
+                    <comment>30 to 730 days. The scheduler retains records at least as long as active links, the cap window and the scanning horizon.</comment>
+                </field>
+                <field id="answer_notifications" translate="label comment" type="select" sortOrder="140" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Send opted-in question notifications</label>
+                    <comment>Question-specific account opt-in is separate from review invitations.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="incentive_disclosure" translate="label comment" type="textarea" sortOrder="150" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Optional incentive terms</label>
+                    <comment>Describe the same incentive for every rating. The offer is disclosed in the invitation and review form. Operate fulfilment on equal terms.</comment>
+                </field>
+            </group>
+            <group id="media" translate="label" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Review Photos, Videos and Product Experience</label>
+                <field id="enabled" type="select" translate="label comment" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Enable Review Contributions</label>
+                    <comment>Allow registered review authors in this store view to submit photos, videos and product experience responses for moderation.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="prompt_profiles" type="textarea" translate="label comment" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Prompt Profiles by SKU</label>
+                    <comment>Optional. Enter one exact SKU per line as SKU=apparel, SKU=parts, SKU=digital, or SKU=general. Physical products use general prompts and virtual or downloadable products use digital prompts by default.</comment>
+                </field>
+            </group>
+            <group id="integrations" translate="label" sortOrder="70" showInDefault="0" showInWebsite="0" showInStore="1">
+                <label>Offline Integration Providers</label>
+                <field id="syndication_providers" type="textarea" translate="label comment" sortOrder="10" showInDefault="0" showInWebsite="0" showInStore="1">
+                    <label>Syndication Providers</label>
+                    <comment>Optional, one provider ID per line. Grant permission to create local public review snapshots for these providers in this store view.</comment>
+                </field>
+                <field id="certification_providers" type="textarea" translate="label comment" sortOrder="20" showInDefault="0" showInWebsite="0" showInStore="1">
+                    <label>Certification Providers</label>
+                    <comment>Optional, one provider ID per line. Allow local audit records of external certificate references for this store view.</comment>
+                </field>
+                <field id="translation_providers" type="textarea" translate="label comment" sortOrder="30" showInDefault="0" showInWebsite="0" showInStore="1">
+                    <label>Translation Providers</label>
+                    <comment>Optional, one provider ID per line. Allow local translation requests for published public answers in this store view.</comment>
+                </field>
+            </group>
+        </section>
+    </system>
+</config>

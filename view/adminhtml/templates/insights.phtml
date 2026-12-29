@@ -1,0 +1,84 @@
+<?php
+/** @var \KramKit\ProductReviews\Block\Adminhtml\Insights $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$data = $block->results();
+$route = 'kramkit_reviews/insights/index';
+$filters = ['store_id' => $data['store_id'], 'sku' => $data['sku']];
+?>
+<section class="kr-insights">
+    <h2><?= $escaper->escapeHtml(__('Where shoppers need more information')) ?></h2>
+    <p><?= $escaper->escapeHtml(__('Last 30 days, including today (UTC). Groups with fewer than five searches are hidden.')) ?></p>
+    <?php if ($data['stores']): ?>
+        <form class="kr-insights-filters" method="get" action="<?= $escaper->escapeUrl($block->getUrl($route)) ?>">
+            <label><?= $escaper->escapeHtml(__('Store View')) ?>
+                <select class="admin__control-select" name="store_id">
+                    <?php foreach ($data['stores'] as $id => $name): ?>
+                        <option value="<?= (int)$id ?>"<?= $id === $data['store_id'] ? ' selected' : '' ?>>
+                            <?= $escaper->escapeHtml($name) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </label>
+            <label><?= $escaper->escapeHtml(__('Exact Product SKU')) ?>
+                <input class="admin__control-text" name="sku" maxlength="64"
+                       value="<?= $escaper->escapeHtmlAttr($data['sku']) ?>">
+            </label>
+            <button type="submit" class="action-primary"><?= $escaper->escapeHtml(__('Apply')) ?></button>
+        </form>
+    <?php endif; ?>
+    <?php if (!$data['store_id']): ?>
+        <div class="message message-warning"><?= $escaper->escapeHtml(__('Choose a permitted store view.')) ?></div>
+    <?php else: ?>
+        <?php if (!$data['enabled']): ?>
+            <p class="message message-notice">
+                <?= $escaper->escapeHtml(__('Collection is off. Enable Product Reviews & Q&A and Measure Discussion Searches in store configuration to collect new results.')) ?>
+            </p>
+        <?php endif; ?>
+        <?php if (!$data['items']): ?>
+            <p><?= $escaper->escapeHtml(__('No search groups meet the display threshold on this page.')) ?></p>
+        <?php else: ?>
+            <p><?= $escaper->escapeHtml(__('The most frequent empty results appear first. An opening means the shopper opened the question form after searching.')) ?></p>
+            <div class="kr-insights-table">
+                <table class="data-grid">
+                    <thead><tr>
+                        <?php foreach ([__('SKU'), __('Topic'), __('Searches'), __('Topic clicks'), __('No matches'),
+                            __('Form openings')] as $heading): ?>
+                            <th class="data-grid-th" scope="col"><?= $escaper->escapeHtml($heading) ?></th>
+                        <?php endforeach; ?>
+                        <?php if ($data['suggestions']): ?>
+                            <th class="data-grid-th" scope="col"><?= $escaper->escapeHtml(__('Action')) ?></th>
+                        <?php endif; ?>
+                    </tr></thead>
+                    <tbody>
+                        <?php foreach ($data['items'] as $row): ?>
+                            <tr>
+                                <td><?= $escaper->escapeHtml($row['sku']) ?></td>
+                                <td><?= $escaper->escapeHtml($row['topic']) ?></td>
+                                <td><?= (int)$row['searches'] ?></td>
+                                <td><?= (int)$row['choices'] ?></td>
+                                <td><strong><?= (int)$row['empty_count'] ?></strong></td>
+                                <td><?= (int)$row['openings'] ?></td>
+                                <?php if ($data['suggestions']): ?>
+                                    <?php $url = $block->getUrl('kramkit_reviews/recommendations/index', ['_query' => [
+                                        'store_id' => $data['store_id'], 'sku' => $row['sku']
+                                    ]]); ?>
+                                    <td><a href="<?= $escaper->escapeUrl($url) ?>">
+                                        <?= $escaper->escapeHtml(__('Review suggestions')) ?>
+                                    </a></td>
+                                <?php endif; ?>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        <?php endif; ?>
+        <nav class="kr-insights-filters" aria-label="<?= $escaper->escapeHtmlAttr(__('Report pages')) ?>">
+            <?php foreach ([-1 => __('Previous'), 1 => __('Next')] as $step => $title): ?>
+                <?php if ($step < 0 ? $data['page'] > 1 : $data['next']): ?>
+                    <?php $url = $block->getUrl($route, ['_query' => $filters + ['page' => $data['page'] + $step]]); ?>
+                    <a href="<?= $escaper->escapeUrl($url) ?>"><?= $escaper->escapeHtml($title) ?></a>
+                <?php endif; ?>
+            <?php endforeach; ?>
+        </nav>
+    <?php endif; ?>
+</section>

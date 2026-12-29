@@ -1,0 +1,181 @@
+<?php
+use KramKit\ProductReviews\Block\Adminhtml\Support;
+use Magento\Framework\Escaper;
+
+/** @var Support $block */
+/** @var Escaper $escaper */
+$data = $block->results();
+$report = $data['report'];
+?>
+<section class="kr-response">
+    <?php if ($data['stores']): ?>
+        <form class="kr-response-filters" method="get"
+              action="<?= $escaper->escapeUrl($block->getUrl('kramkit_reviews/support/index')) ?>">
+            <label for="kr-response-store">
+                <?= $escaper->escapeHtml(__('Store View')) ?>
+                <select id="kr-response-store" class="admin__control-select" name="store_id" required>
+                    <?php if (!$data['store_id']): ?>
+                        <option value=""><?= $escaper->escapeHtml(__('Choose a store view')) ?></option>
+                    <?php endif; ?>
+                    <?php foreach ($data['stores'] as $id => $store): ?>
+                        <option value="<?= (int)$id ?>"<?= $id === $data['store_id'] ? ' selected' : '' ?>>
+                            <?= $escaper->escapeHtml($store) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </label>
+            <label for="kr-response-days">
+                <?= $escaper->escapeHtml(__('Reporting Period')) ?>
+                <select id="kr-response-days" class="admin__control-select" name="days">
+                    <?php foreach ($data['periods'] as $days => $period): ?>
+                        <option value="<?= (int)$days ?>"<?= $days === $data['days'] ? ' selected' : '' ?>>
+                            <?= $escaper->escapeHtml($period) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </label>
+            <label for="kr-response-sku">
+                <?= $escaper->escapeHtml(__('Exact Product SKU')) ?>
+                <input type="text" id="kr-response-sku" class="admin__control-text" name="sku" maxlength="64"
+                       value="<?= $escaper->escapeHtmlAttr($data['sku']) ?>">
+            </label>
+            <label for="kr-response-audience">
+                <?= $escaper->escapeHtml(__('Audience')) ?>
+                <select id="kr-response-audience" class="admin__control-select" name="audience">
+                    <?php foreach ($data['audiences'] as $key => $audience): ?>
+                        <option value="<?= $escaper->escapeHtmlAttr($key) ?>"<?= $key === $data['audience']
+                            ? ' selected' : '' ?>>
+                            <?= $escaper->escapeHtml($audience) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </label>
+            <button type="submit" class="action-primary"><?= $escaper->escapeHtml(__('Apply Filters')) ?></button>
+        </form>
+    <?php endif; ?>
+
+    <?php if ($data['invalid_sku']): ?>
+        <p class="message message-warning" role="alert">
+            <?= $escaper->escapeHtml(__('Enter a valid SKU of up to 64 characters.')) ?>
+        </p>
+    <?php elseif (!$report): ?>
+        <p class="message message-warning" role="alert">
+            <?= $escaper->escapeHtml($data['stores'] ? __('Choose a permitted store view.')
+                : __('You do not have access to any store views for this report.')) ?>
+        </p>
+    <?php else: ?>
+        <?php
+        $currentColumns = [
+            'open' => __('Open'),
+            'overdue' => __('Overdue'),
+            'unassigned' => __('Without an owner'),
+            'reopened' => __('Reopened and waiting'),
+        ];
+        $periodColumns = [
+            __('First answers'), __('Within target'), __('Average elapsed time'), __('Average working time'),
+            __('Answered'), __('Declined')
+        ];
+        $totals = array_replace($report['totals'], ['label' => __('Total')]);
+        $lastIndex = count($report['items']);
+        $rows = [...array_values($report['items']), $totals];
+        ?>
+        <?php if ($report['invalid_calendar']): ?>
+            <p class="message message-warning">
+                <?= $escaper->escapeHtml(__('Correct the invalid working-hours calendar in store configuration.')) ?>
+            </p>
+        <?php endif; ?>
+        <?php if (!$report['items']): ?>
+            <p class="message message-notice">
+                <?= $escaper->escapeHtml(__('No open questions or response activity match these filters.')) ?>
+            </p>
+        <?php endif; ?>
+
+        <section class="kr-response-section" aria-labelledby="kr-response-open">
+            <h2 id="kr-response-open"><?= $escaper->escapeHtml(__('Current Workload')) ?></h2>
+            <p><?= $escaper->escapeHtml(__('All questions waiting now, regardless of the reporting period.')) ?></p>
+            <div class="kr-response-table" tabindex="0" role="region"
+                 aria-label="<?= $escaper->escapeHtmlAttr(__('Current workload table')) ?>">
+                <table class="data-grid">
+                    <thead>
+                        <tr>
+                            <th class="data-grid-th" scope="col"><?= $escaper->escapeHtml(__('Team')) ?></th>
+                            <?php foreach ($currentColumns as $heading): ?>
+                                <th class="data-grid-th" scope="col"><?= $escaper->escapeHtml($heading) ?></th>
+                            <?php endforeach; ?>
+                            <th class="data-grid-th" scope="col">
+                                <?= $escaper->escapeHtml(__('Oldest waiting since (UTC)')) ?>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($rows as $index => $row): ?>
+                            <tr<?= $index === $lastIndex ? ' class="kr-response-total"' : '' ?>>
+                                <th scope="row">
+                                    <?= $escaper->escapeHtml($row['label']) ?>
+                                    <?php if ($index !== $lastIndex && $data['queue_links'] && empty($row['retired'])
+                                        && $row['open'] > 0): ?>
+                                        <?php $queue = $block->getUrl('kramkit_reviews/question/index', ['_query' => [
+                                            'status' => 'pending',
+                                            'store_id' => $data['store_id'],
+                                            'audience' => $data['audience'],
+                                            'team' => $row['team'] === '' ? 'none' : $row['team']
+                                        ]]); ?>
+                                        <?php $linkLabel = __('View open questions for %1', $row['label']); ?>
+                                        <a href="<?= $escaper->escapeUrl($queue) ?>"
+                                           aria-label="<?= $escaper->escapeHtmlAttr($linkLabel) ?>">
+                                            <?= $escaper->escapeHtml(__('View open questions')) ?>
+                                        </a>
+                                    <?php endif; ?>
+                                </th>
+                                <?php foreach (array_keys($currentColumns) as $key): ?>
+                                    <td><?= (int)$row[$key] ?></td>
+                                <?php endforeach; ?>
+                                <td><?= $escaper->escapeHtml($row['oldest'] ?? __('—')) ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="kr-response-section" aria-labelledby="kr-response-period">
+            <h2 id="kr-response-period"><?= $escaper->escapeHtml(__('Response Activity')) ?></h2>
+            <p><?= $escaper->escapeHtml(__('%1 to %2, inclusive (UTC)', $report['from'], $report['to'])) ?></p>
+            <p>
+                <?= $escaper->escapeHtml(__('First answers are credited to the team at the first reply.')) ?>
+                <?= $escaper->escapeHtml(__('Answered and declined counts use the current team and status.')) ?>
+            </p>
+            <p><?= $escaper->escapeHtml(__('Within target counts on-time first answers out of those measured.')) ?></p>
+            <p><?= $escaper->escapeHtml(__(
+                'Older replies may lack recorded working time or a target. A dash indicates unavailable data.'
+            )) ?></p>
+            <div class="kr-response-table" tabindex="0" role="region"
+                 aria-label="<?= $escaper->escapeHtmlAttr(__('Response activity table')) ?>">
+                <table class="data-grid">
+                    <thead>
+                        <tr>
+                            <th class="data-grid-th" scope="col"><?= $escaper->escapeHtml(__('Team')) ?></th>
+                            <?php foreach ($periodColumns as $heading): ?>
+                                <th class="data-grid-th" scope="col"><?= $escaper->escapeHtml($heading) ?></th>
+                            <?php endforeach; ?>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($rows as $index => $row): ?>
+                            <tr<?= $index === $lastIndex ? ' class="kr-response-total"' : '' ?>>
+                                <th scope="row"><?= $escaper->escapeHtml($row['label']) ?></th>
+                                <td><?= (int)$row['first_replies'] ?></td>
+                                <td><?= $escaper->escapeHtml($row['measured'] > 0
+                                    ? __('%1 of %2', $row['on_time'], $row['measured']) : __('—')) ?></td>
+                                <td><?= $escaper->escapeHtml($block->duration($row['average_seconds'])) ?></td>
+                                <td><?= $escaper->escapeHtml($block->duration($row['average_business_seconds'])) ?></td>
+                                <td><?= (int)$row['answered'] ?></td>
+                                <td><?= (int)$row['declined'] ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    <?php endif; ?>
+</section>
