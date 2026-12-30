@@ -1,6 +1,8 @@
 # KramKit Product Reviews & Q&A
 
-**1.3.0 · Magento Open Source**
+**Release candidate 1.3.0-rc.1.** Evaluate on an isolated Magento store and verify a supported platform dependency lock with security checks enabled.
+
+**1.3.0-rc.1 · Magento Open Source**
 
 Search product questions, approved Magento reviews and merchant guidance on a product page. Buyers can narrow the evidence to a variant, rating, photo, video or product experience. Compare two eligible variants on the same topic. Route questions by SKU, account for working hours and compare first replies with current team workloads. A store team can find search gaps and approve locally suggested topics. Support staff can reuse store answers, handle reports and keep private conversations in customer accounts.
 

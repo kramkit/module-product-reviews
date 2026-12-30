@@ -1,7 +1,8 @@
 # Change history
 
-## 1.3.0 · 29 December 2026
+## 1.3.0-rc.1 · 2026-12-30
 
+- Public release candidate for evaluation in an isolated Magento store. Review the platform dependency advisories with security checks enabled before installation.
 - Schedule support in each store view's timezone with split shifts, local closures and daylight saving transitions. Show the current deadline and start a new wait after a question reopens.
 - Route new questions by SKU prefix. Filter by team, transfer ownership with a saved draft and keep a revision history. Protect an existing claim against concurrent assignment.
 - Report current backlog, first answers, elapsed and working times, target attainment and current closures by team. Migrate recorded publication times without guessing historical targets.
