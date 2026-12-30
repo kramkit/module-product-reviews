@@ -2,6 +2,7 @@
 
 ## 1.3.0 · 2026-12-30
 
+- The qualification run used PHP 8.4.29. It passed clean Composer installation, schema verification, dependency injection compilation, reindexing, both en_US static deployments and all 17 shipped acceptance checks across two synthetic store views. The checks covered native reviews, moderation, public and private answers, access scope, reporting, withdrawal and cleanup.
 - Package the runtime from `v1.3.0-rc.1` for the stable release. The release candidate entry below lists its features and upgrade notes.
 - Use the Composer verification profile in the [installation guide](README.md), including Adobe's maintained JWT provider and applicable Magento Open Source security patches. Verify the store workflow on the intended stack before rollout.
 
