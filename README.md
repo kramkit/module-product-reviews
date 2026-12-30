@@ -1,8 +1,6 @@
 # KramKit Product Reviews & Q&A
 
-**Release candidate 1.3.0-rc.1.** Evaluate on an isolated Magento store and verify a supported platform dependency lock with security checks enabled.
-
-**1.3.0-rc.1 · Magento Open Source**
+**1.3.0 · Magento Open Source**
 
 Search product questions, approved Magento reviews and merchant guidance on a product page. Buyers can narrow the evidence to a variant, rating, photo, video or product experience. Compare two eligible variants on the same topic. Route questions by SKU, account for working hours and compare first replies with current team workloads. A store team can find search gaps and approve locally suggested topics. Support staff can reuse store answers, handle reports and keep private conversations in customer accounts.
 
@@ -10,9 +8,9 @@ Magento owns native reviews, product ratings and their moderation. Existing cata
 
 ## Install or upgrade
 
-The local target is Magento Open Source 2.4.9 with PHP 8.4, MySQL 8.4, a public catalog and Luma or Hyvä. Confirm the dependencies in `composer.json`. The read query uses a common table expression. Video support requires local FFmpeg and FFprobe. Review the [media limits](docs/Media.md) before enabling uploads. The package is `kramkit/module-product-reviews`.
+The Composer release verification profile uses Magento Open Source 2.4.8-p5 with PHP 8.4, `magento/magento-jwt-framework:2.0.3`, and the applicable Adobe Open Source security patches. Follow Adobe's [patch verification guidance](https://experienceleague.adobe.com/en/docs/experience-cloud-kcs/kbarticles/ka-50927) and apply the [separate security hotfix](https://experienceleague.adobe.com/en/docs/commerce-knowledge-base/kb/announcements/commerce-apsb26-146) for this platform. Keep Composer security checks enabled. Verify the dependency lock and exercise your catalog and theme on the intended stack. The read query uses a common table expression. Video support requires local FFmpeg and FFprobe. Review the [media limits](docs/Media.md) before enabling uploads.
 
-Start on an isolated copy. Back up the database, application configuration, code, native ratings and media. Verify a restore. Pause the module's mail jobs while replacing files. Extract the archive to `app/code/KramKit/ProductReviews`, with `registration.php` immediately under that directory. If an existing optimized Composer class map includes Magento's `generated/code` directory, rebuild the autoloader without class-map optimization before changing the module state or running setup. With default Composer settings, use `composer dump-autoload`. Otherwise adjust the build's optimization setting first. Check that the map no longer contains generated proxies. Magento can remove these files during either operation.
+Start on an isolated copy. Back up the database, application configuration, code, native ratings and media. Verify a restore. Pause the module's mail jobs while replacing files. From the Magento root, run `composer require kramkit/module-product-reviews:1.3.0` after configuring that platform. For an archive installation, extract it to `app/code/KramKit/ProductReviews`, with `registration.php` immediately under that directory. Keep one copy of the module. If an existing optimized Composer class map includes Magento's `generated/code` directory, rebuild the autoloader without class-map optimization before changing the module state or running setup. With default Composer settings, use `composer dump-autoload`. Otherwise adjust the build's optimization setting first. Check that the map no longer contains generated proxies. Magento can remove these files during either operation.
 
 From the Magento root run the following as the filesystem owner.
 
