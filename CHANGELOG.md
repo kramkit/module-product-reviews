@@ -1,5 +1,10 @@
 # Change history
 
+## 1.3.0 · 2026-12-30
+
+- Package the runtime from `v1.3.0-rc.1` for the stable release. The release candidate entry below lists its features and upgrade notes.
+- Use the Composer verification profile in the [installation guide](README.md), including Adobe's maintained JWT provider and applicable Magento Open Source security patches. Verify the store workflow on the intended stack before rollout.
+
 ## 1.3.0-rc.1 · 2026-12-30
 
 - Public release candidate for evaluation in an isolated Magento store. Review the platform dependency advisories with security checks enabled before installation.
