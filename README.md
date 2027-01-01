@@ -1,5 +1,7 @@
 # KramKit Product Reviews & Q&A
 
+> [Guided demo](https://kramkit.com/extensions/product-reviews/#demo) · [Screenshots](https://kramkit.com/extensions/product-reviews/#extension-screenshots-title) · [Installation](https://kramkit.com/extensions/product-reviews/#installation) · [Check compatibility](https://kramkit.com/tools/compatibility/) · [Request a free assessment](https://kramkit.com/assessment/?service=install&module=product-reviews)
+
 **1.3.0 · Magento Open Source**
 
 Search product questions, approved Magento reviews and merchant guidance on a product page. Buyers can narrow the evidence to a variant, rating, photo, video or product experience. Compare two eligible variants on the same topic. Route questions by SKU, account for working hours and compare first replies with current team workloads. A store team can find search gaps and approve locally suggested topics. Support staff can reuse store answers, handle reports and keep private conversations in customer accounts.
