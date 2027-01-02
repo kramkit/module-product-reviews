@@ -10,6 +10,12 @@ Magento owns native reviews, product ratings and their moderation. Existing cata
 
 ## Review settings with AI Assistant
 
+The Assistant is optional. To test this integration on staging, install the matching candidates together from the Magento root. Follow the upgrade and cache steps below. Grant only the required Assistant and native configuration permissions. You can review settings locally without an AI account.
+
+```sh
+composer require kramkit/module-product-reviews:1.3.1-rc.1 kramkit/module-ai-assistant:0.1.2-rc.2 kramkit/module-core:0.1.2-rc.2 --with-dependencies
+```
+
 KramKit AI Assistant 0.1.2-rc.2 can help you review **Show Review Highlights** at default, website or store-view scope. Highlights link shoppers to contrasting experiences on an unfiltered product discussion with at least five ratings.
 
 On staging, choose a test scope in Magento configuration. In **Assistant → Settings**, select **Product Reviews & Q&A**, then preview and apply a highlight change. Compare an eligible product discussion with one below the rating threshold. Check the highlights and source links on the eligible discussion, undo the plan and verify the previous display.
