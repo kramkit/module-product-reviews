@@ -1,5 +1,11 @@
 # Change history
 
+## 1.3.1-rc.1 · 2027-01-02
+
+Review the product discussion highlights setting from KramKit AI Assistant 0.1.2-rc.2. It is available at default, website and store-view scope. Highlights require an unfiltered discussion with at least five ratings.
+
+Install this prerelease on staging and follow the [Assistant verification steps](README.md#review-settings-with-ai-assistant).
+
 ## 1.3.0 · 2026-12-30
 
 - The qualification run used PHP 8.4.29. It passed clean Composer installation, schema verification, dependency injection compilation, reindexing, both en_US static deployments and all 17 shipped acceptance checks across two synthetic store views. The checks covered native reviews, moderation, public and private answers, access scope, reporting, withdrawal and cleanup.
