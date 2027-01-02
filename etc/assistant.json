@@ -1,0 +1,13 @@
+{
+    "acl": "KramKit_ProductReviews::config",
+    "cache_types": ["block_html", "full_page"],
+    "fields": {
+        "show_review_highlights": {
+            "path": "kramkit_reviews/general/summaries",
+            "title": "Show review highlights on product pages",
+            "scopes": ["default", "websites", "stores"],
+            "value": true,
+            "reason": "Help shoppers find positive and critical reviews when the unfiltered discussion has at least five ratings."
+        }
+    }
+}
