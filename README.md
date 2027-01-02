@@ -2,21 +2,27 @@
 
 > [Guided demo](https://kramkit.com/extensions/product-reviews/#demo) · [Screenshots](https://kramkit.com/extensions/product-reviews/#extension-screenshots-title) · [Installation](https://kramkit.com/extensions/product-reviews/#installation) · [Check compatibility](https://kramkit.com/tools/compatibility/) · [Request a free assessment](https://kramkit.com/assessment/?service=install&module=product-reviews)
 
-**1.3.1-rc.1 · Release candidate · Magento Open Source**
+**1.3.1 · Stable release · Magento Open Source**
 
 Search product questions, approved Magento reviews and merchant guidance on a product page. Buyers can narrow the evidence to a variant, rating, photo, video or product experience. Compare two eligible variants on the same topic. Route questions by SKU, account for working hours and compare first replies with current team workloads. A store team can find search gaps and approve locally suggested topics. Support staff can reuse store answers, handle reports and keep private conversations in customer accounts.
 
 Magento owns native reviews, product ratings and their moderation. Existing catalog reviews remain in place. The module uses Magento's own translations, store scopes and identity system. External exchange, review mail, media, score indexing, highlights and purchased option labels require configuration.
 
+## Release verification
+
+Release checks used a fresh Magento Open Source 2.4.8-p5 installation with Adobe patches, `magento/magento-jwt-framework` 2.0.3, PHP 8.4, MySQL 8.4, OpenSearch 3.10.1 and Composer 2.11.4. The checks used Magento Admin and Luma on an isolated store with seven KramKit modules. The isolated acceptance run passed 17 checks.
+
+Composer blocked dependency resolution on a clean Magento Open Source 2.4.9 installation under its security policy for `predis/predis`. Composer security enforcement stayed enabled.
+
 ## Review settings with AI Assistant
 
-The Assistant is optional. To test this integration on staging, install the matching candidates together from the Magento root. Follow the upgrade and cache steps below. Grant only the required Assistant and native configuration permissions. You can review settings locally without an AI account.
+The Assistant is optional. To test this integration on staging, install the matching packages together from the Magento root. Follow the upgrade and cache steps below. Grant only the required Assistant and native configuration permissions. You can review settings locally without an AI account.
 
 ```sh
-composer require kramkit/module-product-reviews:1.3.1-rc.1 kramkit/module-ai-assistant:0.1.2-rc.2 kramkit/module-core:0.1.2-rc.2 --with-dependencies
+composer require kramkit/module-product-reviews:1.3.1 kramkit/module-ai-assistant:0.1.2 kramkit/module-core:0.1.2 --with-dependencies
 ```
 
-KramKit AI Assistant 0.1.2-rc.2 can help you review **Show Review Highlights** at default, website or store-view scope. Highlights link shoppers to contrasting experiences on an unfiltered product discussion with at least five ratings.
+KramKit AI Assistant 0.1.2 can help you review **Show Review Highlights** at default, website or store-view scope. Highlights link shoppers to contrasting experiences on an unfiltered product discussion with at least five ratings.
 
 On staging, choose a test scope in Magento configuration. In **Assistant → Settings**, select **Product Reviews & Q&A**, then preview and apply a highlight change. Compare an eligible product discussion with one below the rating threshold. Check the highlights and source links on the eligible discussion, undo the plan and verify the previous display.
 
@@ -26,7 +32,7 @@ The Composer release verification profile uses Magento Open Source 2.4.8-p5 with
 
 The 1.3.0 qualification run used PHP 8.4.29. It passed clean Composer installation, schema verification, dependency injection compilation, reindexing, both en_US static deployments and all 17 shipped acceptance checks across two synthetic store views. The checks covered native reviews, moderation, public and private answers, access scope, reporting, withdrawal and cleanup.
 
-Start on an isolated copy. Back up the database, application configuration, code, native ratings and media. Verify a restore. Pause the module's mail jobs while replacing files. From the Magento root, run `composer require kramkit/module-product-reviews:1.3.1-rc.1` after configuring that platform. For an archive installation, extract it to `app/code/KramKit/ProductReviews`, with `registration.php` immediately under that directory. Keep one copy of the module. If an existing optimized Composer class map includes Magento's `generated/code` directory, rebuild the autoloader without class-map optimization before changing the module state or running setup. With default Composer settings, use `composer dump-autoload`. Otherwise adjust the build's optimization setting first. Check that the map no longer contains generated proxies. Magento can remove these files during either operation.
+Start on an isolated copy. Back up the database, application configuration, code, native ratings and media. Verify a restore. Pause the module's mail jobs while replacing files. From the Magento root, run `composer require kramkit/module-product-reviews:1.3.1` after configuring that platform. For an archive installation, extract it to `app/code/KramKit/ProductReviews`, with `registration.php` immediately under that directory. Keep one copy of the module. If an existing optimized Composer class map includes Magento's `generated/code` directory, rebuild the autoloader without class-map optimization before changing the module state or running setup. With default Composer settings, use `composer dump-autoload`. Otherwise adjust the build's optimization setting first. Check that the map no longer contains generated proxies. Magento can remove these files during either operation.
 
 From the Magento root run the following as the filesystem owner.
 

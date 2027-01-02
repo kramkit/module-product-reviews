@@ -1,5 +1,11 @@
 # Change history
 
+## 1.3.1 · 2027-01-02
+
+Use AI Assistant 0.1.2 to review **Show Review Highlights** at default, website or store-view scope. Highlights require an unfiltered discussion with at least five ratings.
+
+The release passed 17 acceptance checks on the isolated store. See [release verification](README.md#release-verification) for the tested Magento stack.
+
 ## 1.3.1-rc.1 · 2027-01-02
 
 Review the product discussion highlights setting from KramKit AI Assistant 0.1.2-rc.2. It is available at default, website and store-view scope. Highlights require an unfiltered discussion with at least five ratings.
